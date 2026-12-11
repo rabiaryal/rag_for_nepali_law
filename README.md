@@ -14,7 +14,7 @@ confident wrong answer about the law is harmful, it is built **evaluation-first*
 golden question set, automated metrics and a release gate decide whether it is good enough.
 
 **Current status: retrieval is below the release target**, mainly because Nepali text is
-corrupted during PDF extraction (see [System design challenges](#system-design-challenges)).
+corrupted during PDF extraction (see [problem faced](#problem-faced)).
 
 ## Results
 
