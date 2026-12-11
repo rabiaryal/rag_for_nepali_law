@@ -14,27 +14,27 @@ confident wrong answer about the law is harmful, it is built **evaluation-first*
 golden question set, automated metrics and a release gate decide whether it is good enough.
 
 **Current status: retrieval is below the release target**, mainly because Nepali text is
-corrupted during PDF extraction (see [problem faced](#problem-faced)).
+corrupted in the PDF text layer. OCR fixes much of this (see [problem faced](#problem-faced)).
 
 ## Results
 
-Measured on 2026-12-10/11 on a 16 GB Apple Silicon laptop, 1,121 indexed chunks, `gpt-4o-mini`.
+Measured on 2026-12-10/11 on a 16 GB Apple Silicon laptop with `gpt-4o-mini`. The index has
+1,121 chunks before OCR and 1,589 after.
 
-### Retrieval (114 answerable questions, section-level matching)
+### Retrieval before and after OCR (114 answerable questions, recall@5)
 
-| Config | recall@5 | recall@10 | MRR | nDCG@10 | p95 latency |
+![Retrieval recall@5 before and after OCR](reports/benchmarks/recall_comparison.png)
+
+| Config | recall@5 before | recall@5 after | MRR before | MRR after | p95 latency |
 |---|---|---|---|---|---|
-| `dense_only` | 0.044 | 0.079 | 0.024 | 0.036 | 0.10 s |
-| `hybrid` | 0.035 | 0.048 | 0.023 | 0.029 | 0.18 s |
-| `hybrid_rerank` | 0.061 | 0.096 | 0.047 | 0.057 | 6.43 s |
-| `agentic` (routing) | **0.083** | **0.123** | **0.077** | **0.084** | 10.35 s |
-| *Gate threshold* | *0.55* | | *0.45* | *0.45* | *30 s* |
+| `dense_only` | 0.044 | **0.167** | 0.024 | 0.117 | 0.10 s |
+| `hybrid` | 0.035 | **0.132** | 0.023 | 0.077 | 0.17 s |
+| `hybrid_rerank` | 0.061 | **0.180** | 0.047 | 0.133 | 6.35 s |
+| `agentic` (routing) | 0.083 | **0.175** | 0.077 | 0.147 | 10.51 s |
 
-The release target is recall@5 ≥ 0.55; no config reaches it yet. All scores are very low, so differences between configs are not strong evidence either way.
+OCR improved recall@5 by two to four times. It is still below the release target of 0.55.
 
-![Retrieval recall@5 before OCR](reports/benchmarks/recall_comparison.png)
-
-### Answer quality (`hybrid_rerank`, first 40 questions only)
+### Answer quality before OCR (`hybrid_rerank`, first 40 questions only)
 
 | Metric | Overall | English | Nepali | Gate threshold |
 |---|---|---|---|---|
@@ -63,21 +63,21 @@ golden questions it first got wrong, so expect lower numbers on unseen questions
 
 ### 1. Ingestion trusts the PDF text layer
 
-Nepali text is extracted corrupted (`हकः` becomes `िकः`), so search runs on damaged text.
-This is the main reason retrieval scores are low.
+The PDFs use legacy Nepali fonts, so the text stored inside them is wrong (`हकः` becomes
+`िकः`) and search runs on damaged text.
 
-**Solution:** check text quality at ingestion and send badly extracted pages to Nepali OCR.
+**Solution:** ignore the text layer and OCR every page with Tesseract (Nepali).
 
-**Implemented:** No.
+**Implemented:** Yes. recall@5 improved two to four times.
 
 ### 2. Chunking depends on detecting section headings
 
-When detection fails, sections are lost silently. The whole Civil Code has none, so it
-cannot be cited by section.
+When detection fails, sections are lost silently. Before OCR the whole Civil Code had none.
 
 **Solution:** validate each document after chunking and stop ingestion if sections are missing.
 
-**Implemented:** No.
+**Implemented:** Partly. OCR recovered the Civil Code (642 sections), and golden sections
+missing from the index fell from 29 to 8. There is no validation step yet.
 
 ### 3. A router that can refuse may reject real questions
 
@@ -89,7 +89,7 @@ The router refused 5 of 114 answerable questions before even searching.
 
 ### 4. Reranking trades speed for ranking quality
 
-Reranking raises p95 retrieval latency from 0.18 s to 6.43 s.
+Reranking raises p95 retrieval latency from 0.17 s to 6.35 s.
 
 **Solution:** rerank fewer candidates, or run the reranker on a GPU.
 
@@ -110,8 +110,10 @@ Reranking raises p95 retrieval latency from 0.18 s to 6.43 s.
 cp .env.example .env                  # add NPL_RAG_LLM_API_KEY
 uv sync                               # Python dependencies
 docker compose up -d qdrant           # vector database
-make ingest                           # download, parse and index the laws
+uv run python scripts/download_docs.py
 docker compose up -d --build api frontend
+docker compose exec api python scripts/ocr_pdfs.py     # OCR the PDFs (needs Tesseract)
+uv run python scripts/ingest.py --recreate --ocr       # chunk and index
 ```
 
 Open http://localhost:5173. The first question is slow while the models load.

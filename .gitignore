@@ -47,3 +47,4 @@ frontend/dist/
 *.bak
 reports/_compare_run.log
 reports/benchmarks/before_ocr/chunks/
+data/ocr/

@@ -31,6 +31,7 @@ from nepal_law_rag.retrieval.client import get_qdrant
 RAW_DIR = PROJECT_ROOT / "data" / "raw"
 MANIFEST_PATH = RAW_DIR / "manifest.json"
 PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
+OCR_DIR = PROJECT_ROOT / "data" / "ocr"
 
 
 def _load_manifest() -> list[dict[str, object]]:
@@ -40,7 +41,7 @@ def _load_manifest() -> list[dict[str, object]]:
     return json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
 
 
-def ingest(recreate: bool = False, limit: int | None = None) -> int:
+def ingest(recreate: bool = False, limit: int | None = None, ocr: bool = False) -> int:
     """Ingest all manifested PDFs; returns number of chunks indexed."""
     config = load_config()
     settings = config.settings
@@ -79,7 +80,7 @@ def ingest(recreate: bool = False, limit: int | None = None) -> int:
         )
 
         logger.info("Parsing %s (%s)", doc_id, meta.language)
-        doc = load_pdf(file_path, meta)
+        doc = load_pdf(file_path, meta, force_ocr=ocr, ocr_cache_dir=OCR_DIR)
         chunks = chunk_document(doc, config.chunking)
 
         # Persist parsed+chunked output for inspection (always refreshed).
@@ -123,8 +124,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--recreate", action="store_true", help="Drop and rebuild the collection")
     parser.add_argument("--limit", type=int, default=None, help="Ingest only the first N documents")
+    parser.add_argument(
+        "--ocr", action="store_true", help="Ignore the PDF text layer and OCR every page"
+    )
     args = parser.parse_args()
-    ingest(recreate=args.recreate, limit=args.limit)
+    ingest(recreate=args.recreate, limit=args.limit, ocr=args.ocr)
 
 
 if __name__ == "__main__":

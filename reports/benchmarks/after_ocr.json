@@ -1,0 +1,10 @@
+{
+  "label": "After OCR",
+  "date": "2026-12-11",
+  "retrieval": {
+    "dense_only":    {"recall_at_5": 0.167, "recall_at_10": 0.197, "mrr": 0.117, "ndcg_at_10": 0.135},
+    "hybrid":        {"recall_at_5": 0.132, "recall_at_10": 0.202, "mrr": 0.077, "ndcg_at_10": 0.105},
+    "hybrid_rerank": {"recall_at_5": 0.180, "recall_at_10": 0.224, "mrr": 0.133, "ndcg_at_10": 0.155},
+    "agentic":       {"recall_at_5": 0.175, "recall_at_10": 0.241, "mrr": 0.147, "ndcg_at_10": 0.163}
+  }
+}
