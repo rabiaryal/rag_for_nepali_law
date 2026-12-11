@@ -3,7 +3,7 @@
 Usage:
     python scripts/run_eval.py --config configs/experiments/hybrid_rerank.yaml
     python scripts/run_eval.py --compare            # all experiment configs, one table
-    python scripts/run_eval.py --config X.yaml --subset 20   # first 20 questions (CI gate)
+    python scripts/run_eval.py --config X.yaml --subset 20   # first 20 questions (quick check)
     python scripts/run_eval.py --config X.yaml --retrieval-only   # no LLM key needed
     python scripts/run_eval.py --config X.yaml --fake-llm    # offline wiring smoke test
 
@@ -261,7 +261,7 @@ def main() -> None:
         "--compare", action="store_true", help="Run all experiment configs and print one table"
     )
     parser.add_argument(
-        "--subset", type=int, default=None, help="Only the first N questions (CI gate)"
+        "--subset", type=int, default=None, help="Only the first N questions (quick check)"
     )
     parser.add_argument(
         "--language",
@@ -278,7 +278,7 @@ def main() -> None:
     parser.add_argument(
         "--retrieval-only",
         action="store_true",
-        help="Skip answer generation; answer metrics reported as null (CI, no LLM key)",
+        help="Skip answer generation; answer metrics reported as null (no LLM key needed)",
     )
     args = parser.parse_args()
 

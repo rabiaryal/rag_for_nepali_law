@@ -71,7 +71,7 @@ golden questions it first got wrong, so expect lower numbers on unseen questions
 - Hybrid retrieval (BGE-M3 dense + sparse, reciprocal rank fusion) with cross-encoder reranking
 - Query routing with `search_law` / `lookup_section` tools and a recorded tool-call trace
 - Citation validation and refusal when context is insufficient
-- Evaluation suite with a release gate, run in CI
+- Evaluation suite with a release gate
 - Langfuse tracing, `/metrics` (latency, cost, cache hits), response cache, daily budget limit
 - React frontend with streamed answers and response timing
 
