@@ -57,7 +57,7 @@ model that writes the answers.
 The probes are hand-written for this project and the router prompt was tuned against five
 golden questions it first got wrong, so expect lower numbers on unseen questions.
 
-## System design challenges
+## problem faced
 
 ### 1. Ingestion trusts the PDF text layer
 
