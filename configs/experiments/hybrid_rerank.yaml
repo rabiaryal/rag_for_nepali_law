@@ -1,0 +1,6 @@
+# Full pipeline: hybrid fusion + cross-encoder rerank to top 5.
+retrieval:
+  mode: hybrid
+  rerank_enabled: true
+  top_k: 30
+  rerank_top_k: 5

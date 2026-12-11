@@ -1,0 +1,13 @@
+# hybrid_rerank + query routing: section lookups, doc filters, multi-doc decomposition,
+# and refusal of out-of-scope / chitchat questions before any retrieval happens.
+retrieval:
+  mode: hybrid
+  rerank_enabled: true
+  top_k: 30
+  rerank_top_k: 5
+
+routing:
+  enabled: true
+  max_tool_calls: 4
+  max_sub_queries: 3
+  max_context_chunks: 8

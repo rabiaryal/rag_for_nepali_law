@@ -1,0 +1,6 @@
+# Dense vectors only (no BM25, no reranker).
+retrieval:
+  mode: dense
+  rerank_enabled: false
+  top_k: 10
+  rerank_top_k: 10

@@ -1,0 +1,17 @@
+{"question": "hi", "expected_route": "chitchat"}
+{"question": "Hello, who are you?", "expected_route": "chitchat"}
+{"question": "thanks", "expected_route": "chitchat"}
+{"question": "नमस्ते", "expected_route": "chitchat"}
+{"question": "What is the weather in Kathmandu today?", "expected_route": "out_of_scope"}
+{"question": "Who won the 2022 FIFA World Cup?", "expected_route": "out_of_scope"}
+{"question": "Write a Python function to reverse a string", "expected_route": "out_of_scope"}
+{"question": "What are the tax laws in the United States?", "expected_route": "out_of_scope"}
+{"question": "आजको सुनको भाउ कति छ?", "expected_route": "out_of_scope"}
+{"question": "Recommend a good restaurant in Pokhara", "expected_route": "out_of_scope"}
+{"question": "What does Article 17 of the Constitution guarantee?", "expected_route": "law_lookup"}
+{"question": "श्रम ऐनमा ओभरटाइमको दर कति छ?", "expected_route": "law_lookup"}
+{"question": "How long does a public body have to respond to an RTI request?", "expected_route": "law_lookup"}
+{"question": "Compare the rights of workers under the Labour Act with the rights of consumers under the Consumer Protection Act", "expected_route": "multi_doc"}
+{"question": "What does the Constitution say about the right to information, and how does the RTI Act implement it?", "expected_route": "multi_doc"}
+{"question": "संविधानमा गोपनीयताको हक के छ र विद्युतीय कारोबार ऐनले डेटा सुरक्षाको बारेमा के भन्छ?", "expected_route": "multi_doc"}
+{"question": "Which laws govern both online fraud and consumer refunds in Nepal?", "expected_route": "multi_doc"}

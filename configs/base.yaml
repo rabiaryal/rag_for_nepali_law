@@ -1,0 +1,52 @@
+# Base configuration. Experiment overlays in configs/experiments/ merge on top.
+prompt_version: v1
+
+chunking:
+  target_tokens: 500
+  overlap_tokens: 80
+  min_tokens: 40
+  max_section_tokens: 1200
+
+retrieval:
+  mode: hybrid            # dense | sparse | hybrid
+  top_k: 10               # candidates after fusion, before reranking
+  fetch_k: 40             # per-retriever candidate pool
+  rerank_enabled: true
+  rerank_top_k: 5         # final context size after the cross-encoder
+  rrf_k: 60
+  score_threshold: null
+  filters: {}
+
+llm:
+  provider: openai
+  base_url: https://api.openai.com/v1
+  model: gpt-4o-mini
+  temperature: 0.0
+  max_tokens: 1024
+  timeout_s: 60.0
+  max_retries: 3
+  input_cost_per_1m: 0.15
+  output_cost_per_1m: 0.60
+
+thresholds:
+  # Eval gate: CI fails a PR when a metric drops below these.
+  min_recall_at_5: 0.55
+  min_mrr: 0.45
+  min_ndcg_at_10: 0.45
+  min_faithfulness: 0.70
+  min_answer_correctness: 0.55
+  min_context_precision: 0.50
+  min_refusal_accuracy: 0.80
+  max_p95_latency_s: 30.0
+
+routing:
+  enabled: false          # turned on by configs/experiments/agentic.yaml
+  max_tool_calls: 4
+  max_sub_queries: 3
+  max_context_chunks: 8
+
+serving:
+  cache_enabled: true
+  cache_ttl_s: 3600
+  cache_max_entries: 256
+  daily_budget_usd: 0     # 0 = off; set e.g. 5.0 to hard-stop LLM spend per day

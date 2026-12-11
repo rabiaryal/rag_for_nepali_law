@@ -1,0 +1,44 @@
+:root {
+  color-scheme: light dark;
+  --accent: #1d4ed8;
+  --border: color-mix(in srgb, currentColor 18%, transparent);
+  font-family: system-ui, "Noto Sans Devanagari", sans-serif;
+  line-height: 1.6;
+}
+body { margin: 0; }
+main { max-width: 760px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+header h1 { margin: 0; }
+header p { margin: 0.25rem 0 0.75rem; opacity: 0.75; }
+.status { font-size: 0.8rem; padding: 0.15rem 0.6rem; border-radius: 99px; border: 1px solid; }
+.status.ok { color: #15803d; }
+.status.down { color: #dc2626; }
+form { display: grid; gap: 0.6rem; margin-top: 1.5rem; }
+label { font-weight: 600; }
+textarea, select, button {
+  font: inherit;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+}
+textarea { resize: vertical; }
+button { cursor: pointer; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+.controls { display: flex; justify-content: space-between; gap: 0.75rem; }
+.controls button { background: var(--accent); color: white; border: none; min-width: 7rem; }
+.examples { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.examples button { font-size: 0.85rem; padding: 0.3rem 0.7rem; }
+.answer { white-space: pre-wrap; }
+.citations { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
+.citations li { border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 1rem; }
+.citations p { margin: 0.35rem 0 0; font-size: 0.9rem; opacity: 0.75; }
+.citations a { color: inherit; font-weight: 600; }
+.meta { font-size: 0.85rem; opacity: 0.65; }
+.error { color: #dc2626; }
+.note { opacity: 0.75; font-style: italic; }
+.feedback { display: flex; gap: 0.5rem; margin-top: 1rem; }
+pre { overflow-x: auto; font-size: 0.8rem; }
+.timing { font-size: 0.9rem; margin-bottom: 0; }
+.cursor { animation: blink 1s step-end infinite; }
+@keyframes blink { 50% { opacity: 0; } }

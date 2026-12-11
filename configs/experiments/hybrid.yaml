@@ -1,0 +1,6 @@
+# BM25 sparse + dense fusion with RRF, no cross-encoder rerank.
+retrieval:
+  mode: hybrid
+  rerank_enabled: false
+  top_k: 10
+  rerank_top_k: 10
