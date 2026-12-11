@@ -13,8 +13,8 @@ This project lets you ask in Nepali or English and get an answer that cites
 confident wrong answer about the law is harmful, it is built **evaluation-first**: a
 golden question set, automated metrics and a release gate decide whether it is good enough.
 
-**Current verdict: it is not. The release gate fails**, mainly because Nepali text is
-corrupted during PDF extraction (see [Open problems](#open-problems)).
+**Current status: retrieval is below the release target**, mainly because Nepali text is
+corrupted during PDF extraction (see [System design challenges](#system-design-challenges)).
 
 ## Results
 
@@ -22,15 +22,15 @@ Measured on 2026-12-10/11 on a 16 GB Apple Silicon laptop, 1,121 indexed chunks,
 
 ### Retrieval (114 answerable questions, section-level matching)
 
-| Config | recall@5 | recall@10 | MRR | nDCG@10 | p95 latency | Gate |
-|---|---|---|---|---|---|---|
-| `dense_only` | 0.044 | 0.079 | 0.024 | 0.036 | 0.10 s | FAIL |
-| `hybrid` | 0.035 | 0.048 | 0.023 | 0.029 | 0.18 s | FAIL |
-| `hybrid_rerank` | 0.061 | 0.096 | 0.047 | 0.057 | 6.43 s | FAIL |
-| `agentic` (routing) | **0.083** | **0.123** | **0.077** | **0.084** | 10.35 s | FAIL |
-| *Gate threshold* | *0.55* | | *0.45* | *0.45* | *30 s* | |
+| Config | recall@5 | recall@10 | MRR | nDCG@10 | p95 latency |
+|---|---|---|---|---|---|
+| `dense_only` | 0.044 | 0.079 | 0.024 | 0.036 | 0.10 s |
+| `hybrid` | 0.035 | 0.048 | 0.023 | 0.029 | 0.18 s |
+| `hybrid_rerank` | 0.061 | 0.096 | 0.047 | 0.057 | 6.43 s |
+| `agentic` (routing) | **0.083** | **0.123** | **0.077** | **0.084** | 10.35 s |
+| *Gate threshold* | *0.55* | | *0.45* | *0.45* | *30 s* |
 
-All scores are very low, so differences between configs are not strong evidence either way.
+The release target is recall@5 ≥ 0.55; no config reaches it yet. All scores are very low, so differences between configs are not strong evidence either way.
 
 ### Answer quality (`hybrid_rerank`, first 40 questions only)
 
@@ -57,37 +57,14 @@ model that writes the answers.
 The probes are hand-written for this project and the router prompt was tuned against five
 golden questions it first got wrong, so expect lower numbers on unseen questions.
 
-## Problems found and how they were solved
+## System design challenges
 
-| Problem | Cause | Fix |
-|---|---|---|
-| Router attached the wrong law to "overtime" and "Article" questions | The alias `rti` (Right to Information) matched inside "ove**rti**me" and "a**rti**cle" | Latin aliases now match whole words only; covered by unit tests |
-| Router refused 5 of 114 answerable questions, e.g. "How is the President of Nepal elected?" | The prompt treated questions that name no law as out of scope | Prompt now defines Nepal government and rights topics as in scope, and prefers searching when unsure. Result: 0/114 |
-| Ingestion indexed 0 chunks | The manifest stored Windows paths (`data\raw\...`) | Paths are normalised on read and written in POSIX form |
-| Old report showed 0.80 recall | Metrics only checked that the right *law* was retrieved | Metrics now require the right *section*; unanswerable questions are excluded |
-| `recall@10` always equalled `recall@5` with reranking | Only 5 chunks were scored | Evaluation retrieves 10; the model still receives the configured context size |
-| Answer metrics crashed (`KeyError: 0`) | ragas 0.4 results are not a dictionary | Scores are read with `to_pandas()` |
-| Answer correctness was always NaN | Ragas built a synchronous embeddings client | The judge model and embeddings are passed explicitly |
-| Ragas calls timed out | 16 parallel workers with a 180 s limit | 4 workers, 300 s timeout |
-| Latency under-reported | Only the LLM call was timed | Latency now covers retrieval and generation |
-| An offline test made paid API calls | It picked up the real key from `.env` | The test clears the key |
-| Langfuse restarted in a loop | `HOSTNAME` was set to a URL; it is the bind address | `HOSTNAME: 0.0.0.0` |
-| Docker build failed with `image ... already exists` | Two services built the same image in parallel | The Streamlit service was replaced by a separate React frontend image |
-| Ingestion in Docker was slow and died | CPU-only embedding; the container restarted mid-run (likely memory) | Run `make ingest` on the host |
-
-## Open problems
-
-These are why the gate fails, in the order worth fixing them:
-
-1. **Nepali text is corrupted on extraction.** The PDFs appear to have a broken font-to-Unicode
-   mapping: `हकः` comes out as `िकः`, `नागरिक` as `नागररक`. Search runs on damaged text.
-   Likely fix: force Tesseract OCR (`nep`) for these files, then re-ingest.
-2. **The Civil Code has no section numbers.** All 95 of its chunks have `section_number: null`.
-3. **29 of 114 answerable questions point to a section that no chunk has**, so they cannot score.
-4. **The golden set has errors.** For example `q001` asks about the National Assembly but its
-   reference gives 275 members (that is the House of Representatives; the Assembly has 59).
-5. **The Docker image is very large**: it installs CUDA builds of PyTorch that a CPU container
-   cannot use.
+| Challenge | Why it matters | Solution | Status |
+|---|---|---|---|
+| **Ingestion trusts the PDF text layer** | Nepali text is extracted corrupted (`हकः` becomes `िकः`), so search runs on damaged text. This is the main reason retrieval scores are low | Check text quality at ingestion and route bad pages to Nepali OCR | Planned |
+| **Chunking depends on detecting section headings** | When detection fails, sections are lost silently: the whole Civil Code has none, so it cannot be cited by section | Validate each document after chunking and stop ingestion if sections are missing | Planned |
+| **A router that can refuse may reject real questions** | It refused 5 of 114 answerable questions before searching | Search when unsure, and let the answer step refuse if the evidence is weak. Now 0 of 114 | Solved |
+| **Reranking trades speed for ranking quality** | p95 retrieval latency goes from 0.18 s to 6.43 s | Rerank fewer candidates, or run the reranker on a GPU | Planned |
 
 ## Features
 
