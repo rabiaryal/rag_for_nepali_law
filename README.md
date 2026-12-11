@@ -59,12 +59,39 @@ golden questions it first got wrong, so expect lower numbers on unseen questions
 
 ## System design challenges
 
-| Challenge | Why it matters | Solution | Status |
-|---|---|---|---|
-| **Ingestion trusts the PDF text layer** | Nepali text is extracted corrupted (`हकः` becomes `िकः`), so search runs on damaged text. This is the main reason retrieval scores are low | Check text quality at ingestion and route bad pages to Nepali OCR | Planned |
-| **Chunking depends on detecting section headings** | When detection fails, sections are lost silently: the whole Civil Code has none, so it cannot be cited by section | Validate each document after chunking and stop ingestion if sections are missing | Planned |
-| **A router that can refuse may reject real questions** | It refused 5 of 114 answerable questions before searching | Search when unsure, and let the answer step refuse if the evidence is weak. Now 0 of 114 | Solved |
-| **Reranking trades speed for ranking quality** | p95 retrieval latency goes from 0.18 s to 6.43 s | Rerank fewer candidates, or run the reranker on a GPU | Planned |
+### 1. Ingestion trusts the PDF text layer
+
+Nepali text is extracted corrupted (`हकः` becomes `िकः`), so search runs on damaged text.
+This is the main reason retrieval scores are low.
+
+**Solution:** check text quality at ingestion and send badly extracted pages to Nepali OCR.
+
+**Implemented:** No.
+
+### 2. Chunking depends on detecting section headings
+
+When detection fails, sections are lost silently. The whole Civil Code has none, so it
+cannot be cited by section.
+
+**Solution:** validate each document after chunking and stop ingestion if sections are missing.
+
+**Implemented:** No.
+
+### 3. A router that can refuse may reject real questions
+
+The router refused 5 of 114 answerable questions before even searching.
+
+**Solution:** search when unsure, and let the answer step refuse if the evidence is weak.
+
+**Implemented:** Yes. Wrong refusals dropped to 0 of 114.
+
+### 4. Reranking trades speed for ranking quality
+
+Reranking raises p95 retrieval latency from 0.18 s to 6.43 s.
+
+**Solution:** rerank fewer candidates, or run the reranker on a GPU.
+
+**Implemented:** No.
 
 ## Features
 
@@ -74,21 +101,6 @@ golden questions it first got wrong, so expect lower numbers on unseen questions
 - Evaluation suite with a release gate
 - Langfuse tracing, `/metrics` (latency, cost, cache hits), response cache, daily budget limit
 - React frontend with streamed answers and response timing
-
-## Architecture
-
-```mermaid
-flowchart LR
-    PDF[Law PDFs] --> P[parse + chunk] --> Q[(Qdrant)]
-    UI[React UI] -->|/api proxy| API[FastAPI]
-    API --> R{router}
-    R -->|greeting / off-topic| REF[refuse]
-    R -->|search_law / lookup_section| Q
-    Q --> RR[rerank] --> LLM[LLM] -->|streamed answer + citations| UI
-    API --> OBS[Langfuse + /metrics]
-```
-
-The router runs only with the `agentic` config; the others go straight to search.
 
 ## Quickstart
 
