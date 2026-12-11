@@ -32,6 +32,8 @@ Measured on 2026-12-10/11 on a 16 GB Apple Silicon laptop, 1,121 indexed chunks,
 
 The release target is recall@5 ≥ 0.55; no config reaches it yet. All scores are very low, so differences between configs are not strong evidence either way.
 
+![Retrieval recall@5 before OCR](reports/benchmarks/recall_comparison.png)
+
 ### Answer quality (`hybrid_rerank`, first 40 questions only)
 
 | Metric | Overall | English | Nepali | Gate threshold |

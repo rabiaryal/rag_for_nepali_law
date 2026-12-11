@@ -1,0 +1,11 @@
+{
+  "label": "Before OCR",
+  "date": "2026-12-11",
+  "retrieval": {
+    "dense_only":    {"recall_at_5": 0.044, "recall_at_10": 0.079, "mrr": 0.024, "ndcg_at_10": 0.036},
+    "hybrid":        {"recall_at_5": 0.035, "recall_at_10": 0.048, "mrr": 0.023, "ndcg_at_10": 0.029},
+    "hybrid_rerank": {"recall_at_5": 0.061, "recall_at_10": 0.096, "mrr": 0.047, "ndcg_at_10": 0.057},
+    "agentic":       {"recall_at_5": 0.083, "recall_at_10": 0.123, "mrr": 0.077, "ndcg_at_10": 0.084}
+  },
+  "answers_hybrid_rerank_40q": {"faithfulness": 0.491, "answer_correctness": 0.217, "context_precision": 0.546}
+}
