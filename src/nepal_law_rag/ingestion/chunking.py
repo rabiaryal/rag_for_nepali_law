@@ -19,6 +19,14 @@ _EN_SECTION_RE = re.compile(
     r"^\s*(section|section)\s+(\d+[A-Za-z]?)\b[.:—\-]?\s*(.*)$", re.IGNORECASE
 )
 _EN_SECTION_NUM_RE = re.compile(r"^\s*(\d+[A-Za-z]?)\s*[.)]\s+\S")
+# Numbered heading as OCR produces it: Devanagari or Latin digits, followed by "." but
+# often misread as "," / "।" / ":" (e.g. "९, राष्ट्रिय गान इत्यादि: (१) ...").
+_NUM_HEADING_RE = re.compile(r"^\s*([०-९0-9]{1,3}[A-Za-z]?)\s*[.,।:)]\s*(?=\S)(.*)$")
+# Heading whose number OCR dropped: ". अपराध पीडितको हकः (१) ...". The title ends in a colon.
+_LOST_NUMBER_RE = re.compile(r"^\s*[.,।]\s+(\S[^ः:]{2,70}[ः:].*)$")
+# A heading number must continue the sequence; list items inside an article
+# ("१६." inside article 51's policy list) are lower and are not headings.
+_MAX_SECTION_GAP = 10
 _NE_SECTION_RE = re.compile(r"^\s*धारा\s*([०-९0-9]+[कखग]?)\s*[.:—\-]?\s*(.*)$")
 _NE_PART_RE = re.compile(r"^\s*(भाग|खण्ड|अध्याय)\s*([०-९0-9A-Za-z]+)?\s*[.:—\-]?\s*(.*)$")
 _EN_PART_RE = re.compile(
@@ -53,6 +61,14 @@ def split_into_sections(pages: list[Page]) -> list[Section]:
     current = Section(text="", start_page=1, end_page=1)
     part: str | None = None
     chapter: str | None = None
+    last_number: int | None = None
+
+    def _in_sequence(raw: str) -> bool:
+        digits = re.match(r"\d+", _normalize_section_number(raw))
+        if digits is None:
+            return False
+        value = int(digits.group())
+        return last_number is None or last_number < value <= last_number + _MAX_SECTION_GAP
 
     def flush() -> None:
         nonlocal current
@@ -97,8 +113,39 @@ def split_into_sections(pages: list[Page]) -> list[Section]:
             ne_match = _NE_SECTION_RE.match(line) if len(line) < 160 else None
             en_match = _EN_SECTION_RE.match(line) if len(line) < 160 else None
             bare_match = _EN_SECTION_NUM_RE.match(line) if len(line) < 120 else None
+            # A line like "धारा ७६ बमोजिम ..." is a cross-reference, not a heading, unless
+            # its number continues the sequence.
+            if ne_match and not _in_sequence(ne_match.group(1)):
+                ne_match = None
+            if en_match and not _in_sequence(en_match.group(2)):
+                en_match = None
+            ocr_match = _NUM_HEADING_RE.match(line) if len(line) < 120 else None
+            lost_match = _LOST_NUMBER_RE.match(line) if len(line) < 120 else None
 
-            if ne_match or en_match or bare_match:
+            ocr_number: str | None = None
+            if ocr_match and not (ne_match or en_match):
+                candidate = _normalize_section_number(ocr_match.group(1))
+                digits = re.match(r"\d+", candidate)
+                value = int(digits.group()) if digits else 0
+                if last_number is None or last_number < value <= last_number + _MAX_SECTION_GAP:
+                    ocr_number = candidate
+            elif lost_match and last_number is not None and not (ne_match or en_match):
+                ocr_number = str(last_number + 1)
+
+            if ocr_number is not None:
+                flush()
+                heading_text = (ocr_match.group(2) if ocr_match else lost_match.group(1)).strip()  # type: ignore[union-attr]
+                current.part = part
+                current.chapter = chapter
+                current.section_number = ocr_number
+                current.heading = heading_text[:100] or None
+                current.start_page = page.page_number
+                current.end_page = page.page_number
+                current.text = line.strip()
+                last_number = int(re.match(r"\d+", ocr_number).group())  # type: ignore[union-attr]
+                continue
+
+            if ne_match or en_match or (bare_match and last_number is None):
                 flush()
                 if ne_match:
                     num = _normalize_section_number(ne_match.group(1))
@@ -113,6 +160,8 @@ def split_into_sections(pages: list[Page]) -> list[Section]:
                 current.part = part
                 current.chapter = chapter
                 current.section_number = num
+                if num and num.isdigit():
+                    last_number = int(num)
                 current.heading = heading or None
                 current.start_page = page.page_number
                 current.end_page = page.page_number

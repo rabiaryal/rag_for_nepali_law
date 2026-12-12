@@ -49,14 +49,25 @@ class Retriever:
         self.config = config
         self.embedder = embedder or create_embedder(config.settings.embedder_name)
         self.reranker = reranker or create_reranker(
-            config.retrieval.rerank_enabled, config.settings.reranker_name
+            config.retrieval.rerank_enabled,
+            config.settings.reranker_name,
+            config.retrieval.rerank_max_length,
         )
         self._hybrid = retriever or HybridRetriever(
             client=get_qdrant(config.settings),
             collection=config.settings.qdrant_collection,
             embedder=self.embedder,
             rrf_k=config.retrieval.rrf_k,
+            sparse_weight=config.retrieval.sparse_weight,
         )
+
+    def warmup(self) -> None:
+        """Load the embedding and reranking models now, not on the first user request."""
+        embedded = self.embedder.embed(["warm-up"])
+        if self.config.retrieval.rerank_enabled:
+            dummy = RetrievedChunk(chunk_id="warmup", text="warm-up", score=0.0)
+            self.reranker.rerank("warm-up", [dummy], 1)
+        _ = embedded.dense.shape
 
     def retrieve(
         self,

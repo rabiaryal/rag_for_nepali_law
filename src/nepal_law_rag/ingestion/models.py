@@ -62,6 +62,20 @@ class Chunk(BaseModel):
     text: str
     token_count: int = 0
 
+    def embedding_text(self) -> str:
+        """Text sent to the embedding model: the chunk plus where it sits in the law.
+
+        A bare paragraph ("(२) कसैलाई पनि मृत्युदण्डको सजाय...") says nothing about which
+        law or part it belongs to. Prepending the law name (Nepali and English), part,
+        chapter and section number gives the model that context. The stored/displayed
+        text is unchanged.
+        """
+        section = f"धारा {self.section_number}" if self.section_number else None
+        header = " | ".join(
+            x for x in (self.law_name, self.law_name_en, self.part, self.chapter, section) if x
+        )
+        return f"{header}\n{self.text}" if header else self.text
+
     def payload(self) -> dict[str, object]:
         """Qdrant payload (metadata used for filtering and citations)."""
         return {

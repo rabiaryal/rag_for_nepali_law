@@ -76,3 +76,36 @@ def _chunk(cid: str) -> RetrievedChunk:
 def test_merge_round_robin_dedupes_and_limits() -> None:
     merged = _merge([[_chunk("a"), _chunk("b")], [_chunk("a"), _chunk("c")], [_chunk("d")]], 4)
     assert [c.chunk_id for c in merged] == ["a", "d", "b", "c"]
+
+
+def test_router_llm_call_overlaps_with_search_and_result_is_reused() -> None:
+    import time
+
+    from nepal_law_rag.generation.llm import LLMResult
+    from nepal_law_rag.retrieval.retriever import RetrievalResult
+    from nepal_law_rag.routing.agent import RoutedRetriever
+
+    class SlowLLM(FakeLLMClient):
+        def generate(self, system: str, user: str) -> LLMResult:
+            time.sleep(0.3)
+            return super().generate(system, user)
+
+    class StubRetriever:
+        calls = 0
+
+        def retrieve(self, query: str, top_k=None, filters=None) -> RetrievalResult:
+            StubRetriever.calls += 1
+            time.sleep(0.3)
+            return RetrievalResult(chunks=[_chunk("a")])
+
+    llm = SlowLLM(LLMConfig(), canned=json.dumps({"route": "law_lookup", "sub_queries": []}))
+    routed = RoutedRetriever(StubRetriever(), QueryRouter(llm))  # type: ignore[arg-type]
+
+    started = time.perf_counter()
+    outcome = routed.run("What is the notice period for dismissal?", "en")
+    elapsed = time.perf_counter() - started
+
+    assert elapsed < 0.55  # 0.3 s router + 0.3 s search would be 0.6 s one after the other
+    assert StubRetriever.calls == 1  # the overlapped search was reused, not repeated
+    assert [c.chunk_id for c in outcome.chunks] == ["a"]
+    assert outcome.tool_calls[0].args["overlapped"] is True

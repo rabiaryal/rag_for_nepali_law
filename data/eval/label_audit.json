@@ -1,0 +1,458 @@
+{
+ "q001": {
+  "verdict": "no",
+  "why": "The text does not mention the number of National Assembly members."
+ },
+ "q002": {
+  "verdict": "missing",
+  "why": "gold section not in index"
+ },
+ "q003": {
+  "verdict": "no",
+  "why": "The text does not mention the constitutional article for fundamental rights."
+ },
+ "q004": {
+  "verdict": "answers",
+  "why": "It details the rights guaranteed by Article 17."
+ },
+ "q005": {
+  "verdict": "no",
+  "why": "The text does not mention fundamental duties."
+ },
+ "q006": {
+  "verdict": "no",
+  "why": "The text does not mention the specific article."
+ },
+ "q007": {
+  "verdict": "no",
+  "why": "The text does not address religious freedom."
+ },
+ "q008": {
+  "verdict": "partial",
+  "why": "Mentions constitutional remedies but not specific articles for enforcement."
+ },
+ "q009": {
+  "verdict": "no",
+  "why": "The text does not mention minimum daily wage."
+ },
+ "q010": {
+  "verdict": "no",
+  "why": "Text does not mention working hours under the Labour Act 2074."
+ },
+ "q011": {
+  "verdict": "no",
+  "why": "Text does not mention overtime hours."
+ },
+ "q012": {
+  "verdict": "no",
+  "why": "The text does not mention maternity leave details."
+ },
+ "q013": {
+  "verdict": "no",
+  "why": "Text does not specify the section for annual leave rights."
+ },
+ "q014": {
+  "verdict": "no",
+  "why": "The text does not mention penalties for violations."
+ },
+ "q015": {
+  "verdict": "no",
+  "why": "The text does not mention penalties for labor code violations."
+ },
+ "q016": {
+  "verdict": "no",
+  "why": "The text does not mention where to file a complaint."
+ },
+ "q017": {
+  "verdict": "no",
+  "why": "The text does not mention consumer rights."
+ },
+ "q018": {
+  "verdict": "no",
+  "why": "The text does not mention penalties for selling expired goods."
+ },
+ "q019": {
+  "verdict": "no",
+  "why": "Text does not address land dispute resolution."
+ },
+ "q020": {
+  "verdict": "no",
+  "why": "The text does not mention limitation periods for civil suits."
+ },
+ "q021": {
+  "verdict": "no",
+  "why": "TEXT does not mention gift-related rules."
+ },
+ "q022": {
+  "verdict": "no",
+  "why": "The text does not address contract termination."
+ },
+ "q023": {
+  "verdict": "no",
+  "why": "Text does not mention punishment for theft."
+ },
+ "q024": {
+  "verdict": "no",
+  "why": "Text does not mention punishment for theft."
+ },
+ "q025": {
+  "verdict": "no",
+  "why": "Text does not address punishment for murder."
+ },
+ "q026": {
+  "verdict": "no",
+  "why": "The text does not mention limitation periods for prosecution."
+ },
+ "q027": {
+  "verdict": "partial",
+  "why": "It mentions public bodies' responsibilities but not the process of requesting information."
+ },
+ "q028": {
+  "verdict": "no",
+  "why": "The text does not specify the response time for information requests."
+ },
+ "q029": {
+  "verdict": "no",
+  "why": "Text does not address penalties for violations."
+ },
+ "q030": {
+  "verdict": "answers",
+  "why": "The text states that the commission hears appeals."
+ },
+ "q031": {
+  "verdict": "partial",
+  "why": "Mentions legal recognition but not specific section."
+ },
+ "q032": {
+  "verdict": "answers",
+  "why": "Text states electronic records are legally recognized."
+ },
+ "q033": {
+  "verdict": "no",
+  "why": "Text does not mention penalties for violations."
+ },
+ "q034": {
+  "verdict": "no",
+  "why": "The text does not mention punishment for computer-related offences."
+ },
+ "q035": {
+  "verdict": "missing",
+  "why": "gold section not in index"
+ },
+ "q036": {
+  "verdict": "no",
+  "why": "Text does not explain how the President is elected."
+ },
+ "q037": {
+  "verdict": "answers",
+  "why": "Two-thirds majority of all members is required for amendment."
+ },
+ "q038": {
+  "verdict": "answers",
+  "why": "Requires two-thirds majority in both houses of federal parliament."
+ },
+ "q039": {
+  "verdict": "missing",
+  "why": "gold section not in index"
+ },
+ "q040": {
+  "verdict": "missing",
+  "why": "gold section not in index"
+ },
+ "q041": {
+  "verdict": "no",
+  "why": "The text does not specify the duration of residence required."
+ },
+ "q042": {
+  "verdict": "answers",
+  "why": "Text outlines qualifications for Nepali citizenship under the Constitution."
+ },
+ "q043": {
+  "verdict": "no",
+  "why": "Text does not mention workers' organization rights."
+ },
+ "q044": {
+  "verdict": "no",
+  "why": "The text does not mention trade unions."
+ },
+ "q045": {
+  "verdict": "no",
+  "why": "Text does not address the right to strike."
+ },
+ "q046": {
+  "verdict": "partial",
+  "why": "Text discusses conditions for stopping work, not specifically for lawful strikes."
+ },
+ "q047": {
+  "verdict": "no",
+  "why": "TEXT does not specify the marriage age."
+ },
+ "q048": {
+  "verdict": "no",
+  "why": "Text does not mention minimum marriage age."
+ },
+ "q049": {
+  "verdict": "no",
+  "why": "The text does not address how to avoid working without pay."
+ },
+ "q050": {
+  "verdict": "no",
+  "why": "The text does not address wage payment issues."
+ },
+ "q051": {
+  "verdict": "no",
+  "why": "The text does not address consequences of not providing information."
+ },
+ "q052": {
+  "verdict": "answers",
+  "why": "Text explains how to appeal a refusal for information."
+ },
+ "q053": {
+  "verdict": "no",
+  "why": "The text does not address actions for receiving defective goods."
+ },
+ "q054": {
+  "verdict": "partial",
+  "why": "Text mentions warranty and repair for defective products."
+ },
+ "q055": {
+  "verdict": "no",
+  "why": "The text does not specify the complaint procedure."
+ },
+ "q056": {
+  "verdict": "answers",
+  "why": "The text explicitly prohibits untouchability in Nepal."
+ },
+ "q057": {
+  "verdict": "no",
+  "why": "The text does not mention any law against women's harassment."
+ },
+ "q058": {
+  "verdict": "no",
+  "why": "The text does not address domestic violence."
+ },
+ "q059": {
+  "verdict": "no",
+  "why": "The text does not address how to verify digital signatures."
+ },
+ "q060": {
+  "verdict": "no",
+  "why": "The text does not address data privacy."
+ },
+ "q061": {
+  "verdict": "partial",
+  "why": "Mentions employment rights but lacks specific reference to constitutional provisions."
+ },
+ "q062": {
+  "verdict": "partial",
+  "why": "Mentions right to information but lacks constitutional context."
+ },
+ "q063": {
+  "verdict": "partial",
+  "why": "Text discusses right to information but not the specific law relationship."
+ },
+ "q064": {
+  "verdict": "no",
+  "why": "Text does not address expired medicine or relevant laws."
+ },
+ "q065": {
+  "verdict": "no",
+  "why": "The text does not address salary issues or relevant legal sections."
+ },
+ "q066": {
+  "verdict": "no",
+  "why": "The text does not specify the time frame for obtaining information."
+ },
+ "q067": {
+  "verdict": "no",
+  "why": "The text does not specify response time for information requests."
+ },
+ "q068": {
+  "verdict": "no",
+  "why": "The text does not address child labor provisions."
+ },
+ "q069": {
+  "verdict": "no",
+  "why": "The text does not address child labour."
+ },
+ "q070": {
+  "verdict": "no",
+  "why": "Text does not address property division."
+ },
+ "q071": {
+  "verdict": "no",
+  "why": "Text does not address inheritance division."
+ },
+ "q072": {
+  "verdict": "missing",
+  "why": "gold section not in index"
+ },
+ "q073": {
+  "verdict": "missing",
+  "why": "gold section not in index"
+ },
+ "q074": {
+  "verdict": "missing",
+  "why": "gold section not in index"
+ },
+ "q075": {
+  "verdict": "missing",
+  "why": "gold section not in index"
+ },
+ "q076": {
+  "verdict": "no",
+  "why": "The text does not address consequences for providing false information."
+ },
+ "q077": {
+  "verdict": "no",
+  "why": "Text does not mention misleading advertising or penalties."
+ },
+ "q078": {
+  "verdict": "answers",
+  "why": "Text specifies women's representation in proportional electoral system."
+ },
+ "q079": {
+  "verdict": "answers",
+  "why": "Text specifies one-third of members must be women."
+ },
+ "q080": {
+  "verdict": "no",
+  "why": "The text does not mention retirement age."
+ },
+ "q081": {
+  "verdict": "no",
+  "why": "The text does not mention retirement age."
+ },
+ "q082": {
+  "verdict": "no",
+  "why": "The text does not mention any law related to cybercrime."
+ },
+ "q083": {
+  "verdict": "no",
+  "why": "The text does not mention any Act related to cybercrime."
+ },
+ "q084": {
+  "verdict": "answers",
+  "why": "The text states the law's name and year."
+ },
+ "q085": {
+  "verdict": "answers",
+  "why": "The text states the act was enacted in 2064."
+ },
+ "q086": {
+  "verdict": "partial",
+  "why": "Only mentions the starting year, not the implementation year."
+ },
+ "q087": {
+  "verdict": "answers",
+  "why": "The text states the codes started on भदौ १, २०७५."
+ },
+ "q088": {
+  "verdict": "no",
+  "why": "The text does not specify the date the constitution came into effect."
+ },
+ "q089": {
+  "verdict": "no",
+  "why": "The text does not specify when the Constitution came into effect."
+ },
+ "q090": {
+  "verdict": "partial",
+  "why": "Mentions who bears the cost, not directly who compensates."
+ },
+ "q091": {
+  "verdict": "answers",
+  "why": "The text specifies who is liable for compensation."
+ },
+ "q092": {
+  "verdict": "no",
+  "why": "The text does not mention the court for labor disputes."
+ },
+ "q093": {
+  "verdict": "no",
+  "why": "The text does not mention where to file a labour dispute."
+ },
+ "q094": {
+  "verdict": "no",
+  "why": "The text does not address emergency declaration procedures."
+ },
+ "q095": {
+  "verdict": "no",
+  "why": "The text does not mention a state of emergency."
+ },
+ "q096": {
+  "verdict": "no",
+  "why": "Text does not address bail provisions."
+ },
+ "q097": {
+  "verdict": "no",
+  "why": "Text does not mention bail provisions."
+ },
+ "q116": {
+  "verdict": "no",
+  "why": "Text does not mention Nepal's capital."
+ },
+ "q117": {
+  "verdict": "no",
+  "why": "The text does not mention the capital of Nepal."
+ },
+ "q118": {
+  "verdict": "answers",
+  "why": "Text explains the arrangement of national language in the constitution."
+ },
+ "q119": {
+  "verdict": "answers",
+  "why": "Text specifies language provisions for government work in Nepal."
+ },
+ "q120": {
+  "verdict": "partial",
+  "why": "Mentions safety but lacks specific details on protective equipment."
+ },
+ "q121": {
+  "verdict": "partial",
+  "why": "Mentions safety but lacks specific requirements for equipment."
+ },
+ "q122": {
+  "verdict": "no",
+  "why": "The text does not address loan-related rules."
+ },
+ "q123": {
+  "verdict": "no",
+  "why": "The text does not address loan agreements."
+ },
+ "q124": {
+  "verdict": "answers",
+  "why": "Text lists various bodies from which information can be requested."
+ },
+ "q125": {
+  "verdict": "answers",
+  "why": "Text lists various public bodies covered by the Act."
+ },
+ "q126": {
+  "verdict": "no",
+  "why": "The text does not address preventing child marriage."
+ },
+ "q127": {
+  "verdict": "no",
+  "why": "Text does not address child marriage prevention or punishment."
+ },
+ "q128": {
+  "verdict": "no",
+  "why": "The text does not address property rights."
+ },
+ "q129": {
+  "verdict": "no",
+  "why": "Text does not address property rights."
+ },
+ "q130": {
+  "verdict": "partial",
+  "why": "Mentions information rights but not specifically about electronic transaction storage."
+ },
+ "q131": {
+  "verdict": "no",
+  "why": "The text does not address penalties for not granting leave."
+ },
+ "q132": {
+  "verdict": "no",
+  "why": "Text does not address employer denial of annual leave."
+ }
+}

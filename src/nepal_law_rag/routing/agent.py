@@ -12,12 +12,13 @@ result counts, timings) can be returned to the client and logged to Langfuse.
 from __future__ import annotations
 
 import time
+from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, field
 from typing import Any
 
 from nepal_law_rag.retrieval.hybrid import RetrievedChunk
-from nepal_law_rag.retrieval.retriever import Retriever
-from nepal_law_rag.routing.router import QueryRouter, Route, RouteDecision
+from nepal_law_rag.retrieval.retriever import RetrievalResult, Retriever
+from nepal_law_rag.routing.router import QueryRouter, Route, RouteDecision, detect_docs
 
 
 @dataclass
@@ -99,9 +100,52 @@ class RoutedRetriever:
         return result.chunks
 
     # -- orchestration -----------------------------------------------------------
-    def run(self, question: str, language: str, top_k: int | None = None) -> AgentOutcome:
+    def _timed_search(
+        self, query: str, doc_ids: list[str], top_k: int | None
+    ) -> tuple[RetrievalResult, float]:
+        started = time.perf_counter()
+        filters = {"doc_id": doc_ids} if doc_ids else None
+        result = self.retriever.retrieve(query=query, top_k=top_k, filters=filters)
+        return result, (time.perf_counter() - started) * 1000
+
+    def run(
+        self,
+        question: str,
+        language: str,
+        top_k: int | None = None,
+        parallel: bool = True,
+    ) -> AgentOutcome:
+        # The router's LLM call (~1 s) and the plain search do not depend on each other,
+        # so start the search now. It is used if the router says "law_lookup" (the common
+        # case) and simply discarded if it says refuse or decomposes the question.
+        speculative = None
+        spec_docs = detect_docs(question)
+        pool: ThreadPoolExecutor | None = None
+        if (
+            parallel
+            and self.router.llm is not None
+            and self.router.rules_decision(question) is None
+        ):
+            pool = ThreadPoolExecutor(max_workers=1)
+            speculative = pool.submit(self._timed_search, question, spec_docs, top_k)
+
         decision = self.router.route(question, language)
         out = AgentOutcome(decision=decision)
+        try:
+            return self._execute(out, question, top_k, speculative, spec_docs)
+        finally:
+            if pool is not None:
+                pool.shutdown(wait=False)
+
+    def _execute(
+        self,
+        out: AgentOutcome,
+        question: str,
+        top_k: int | None,
+        speculative: Future[tuple[RetrievalResult, float]] | None,
+        spec_docs: list[str],
+    ) -> AgentOutcome:
+        decision = out.decision
 
         if decision.route in (Route.CHITCHAT, Route.OUT_OF_SCOPE):
             out.refused = True
@@ -121,7 +165,28 @@ class RoutedRetriever:
         for query in queries:
             if len(out.tool_calls) >= self.max_tool_calls:
                 break
-            gathered.append(self._search_law(out, query, decision.doc_ids, top_k))
+            reusable = (
+                speculative is not None
+                and query == question
+                and decision.doc_ids == spec_docs
+                and decision.route is Route.LAW_LOOKUP
+            )
+            if reusable:
+                assert speculative is not None
+                result, ms = speculative.result()
+                out.search_ms += result.search_ms
+                out.rerank_ms += result.rerank_ms
+                out.tool_calls.append(
+                    ToolCall(
+                        "search_law",
+                        {"query": query, "doc_ids": decision.doc_ids, "overlapped": True},
+                        len(result.chunks),
+                        ms,
+                    )
+                )
+                gathered.append(result.chunks)
+            else:
+                gathered.append(self._search_law(out, query, decision.doc_ids, top_k))
 
         out.chunks = _merge(gathered, self.max_context_chunks)
         return out

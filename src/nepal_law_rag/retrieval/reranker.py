@@ -32,8 +32,14 @@ class CrossEncoderReranker(Reranker):
 
     _lock = threading.Lock()
 
-    def __init__(self, model_name: str = "BAAI/bge-reranker-v2-m3", batch_size: int = 16) -> None:
+    def __init__(
+        self,
+        model_name: str = "BAAI/bge-reranker-v2-m3",
+        batch_size: int = 16,
+        max_length: int = 512,
+    ) -> None:
         self._model_name = model_name
+        self._max_length = max_length
         self._batch_size = batch_size
         self._model: Any = None
 
@@ -43,7 +49,7 @@ class CrossEncoderReranker(Reranker):
                 from sentence_transformers import CrossEncoder
 
                 logger.info("Loading reranker %s", self._model_name)
-                self._model = CrossEncoder(self._model_name, max_length=512)
+                self._model = CrossEncoder(self._model_name, max_length=self._max_length)
         return self._model
 
     def rerank(self, query: str, chunks: list[RetrievedChunk], top_k: int) -> list[RetrievedChunk]:
@@ -62,8 +68,8 @@ class CrossEncoderReranker(Reranker):
         return reranked
 
 
-def create_reranker(enabled: bool, model_name: str) -> Reranker:
+def create_reranker(enabled: bool, model_name: str, max_length: int = 512) -> Reranker:
     """Reranker factory."""
     if not enabled:
         return NoOpReranker()
-    return CrossEncoderReranker(model_name=model_name)
+    return CrossEncoderReranker(model_name=model_name, max_length=max_length)

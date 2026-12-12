@@ -90,11 +90,14 @@ class HybridRetriever:
         collection: str,
         embedder: Embedder,
         rrf_k: int = 60,
+        sparse_weight: float = 1.0,
     ) -> None:
         self.client = client
         self.collection = collection
         self.embedder = embedder
         self.rrf_k = rrf_k
+        # Weight of the keyword (sparse) list in rank fusion, relative to dense = 1.0.
+        self.sparse_weight = sparse_weight
 
     def _search_dense(
         self,
@@ -120,9 +123,14 @@ class HybridRetriever:
         return [_to_chunk(h) for h in hits]
 
     def _search_sparse(
-        self, query: str, fetch_k: int, qfilter: Filter | None
+        self,
+        query: str,
+        fetch_k: int,
+        qfilter: Filter | None,
+        lexical: dict[str, float] | None = None,
     ) -> list[RetrievedChunk]:
-        lexical = self.embedder.embed([query]).sparse[0]
+        if lexical is None:
+            lexical = self.embedder.embed([query]).sparse[0]
         if not lexical:
             return []
         indices = [_token_id(k) for k in lexical]
@@ -156,12 +164,15 @@ class HybridRetriever:
         if mode != "hybrid":
             raise ValueError(f"Unknown retrieval mode: {mode!r}")
 
-        dense = self._search_dense(query, fetch_k, qfilter)
-        sparse = self._search_sparse(query, fetch_k, qfilter)
+        # One model pass gives both the dense vector and the sparse weights.
+        embedded = self.embedder.embed([query])
+        dense = self._search_dense(query, fetch_k, qfilter, query_vector=embedded.dense[0].tolist())
+        sparse = self._search_sparse(query, fetch_k, qfilter, lexical=embedded.sparse[0])
 
         fused = reciprocal_rank_fusion(
             [[c.chunk_id for c in dense], [c.chunk_id for c in sparse]],
             k=self.rrf_k,
+            weights=[1.0, self.sparse_weight],
         )
         by_id = {c.chunk_id: c for c in dense}
         by_id.update({c.chunk_id: c for c in sparse})

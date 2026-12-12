@@ -160,7 +160,8 @@ class QueryRouter:
         self.llm = llm
         self.max_sub_queries = max_sub_queries
 
-    def route(self, question: str, language: str = "en") -> RouteDecision:
+    def rules_decision(self, question: str) -> RouteDecision | None:
+        """The decision the free rules can make on their own, or None if the LLM is needed."""
         docs = detect_docs(question)
         refs = extract_section_refs(question, docs)
 
@@ -179,6 +180,15 @@ class QueryRouter:
 
         if self.llm is None:
             return RouteDecision(Route.LAW_LOOKUP, doc_ids=docs, section_refs=refs, method="rules")
+        return None
+
+    def route(self, question: str, language: str = "en") -> RouteDecision:
+        decided = self.rules_decision(question)
+        if decided is not None:
+            return decided
+        docs = detect_docs(question)
+        refs = extract_section_refs(question, docs)
+        assert self.llm is not None
 
         try:
             result = self.llm.generate(system=ROUTER_SYSTEM_PROMPT, user=question)

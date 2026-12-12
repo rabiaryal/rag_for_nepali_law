@@ -8,10 +8,11 @@ chunking:
   max_section_tokens: 1200
 
 retrieval:
-  mode: hybrid            # dense | sparse | hybrid
+  mode: dense             # dense | sparse | hybrid. Dense won in testing: see README
+  sparse_weight: 1.0      # keyword weight when mode = hybrid (1.0 = equal to dense)
   top_k: 10               # candidates after fusion, before reranking
   fetch_k: 40             # per-retriever candidate pool
-  rerank_enabled: true
+  rerank_enabled: false   # off by default: it cut recall@5 (0.763 -> 0.721) and added ~4.4 s
   rerank_top_k: 5         # final context size after the cross-encoder
   rrf_k: 60
   score_threshold: null

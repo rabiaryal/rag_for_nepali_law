@@ -37,7 +37,11 @@ class RetrievalConfig(BaseModel):
     fetch_k: int = 40
     rerank_enabled: bool = True
     rerank_top_k: int = 5
+    # Tokens per (query, chunk) pair the reranker reads; shorter is faster.
+    rerank_max_length: int = 512
     rrf_k: int = 60
+    # Weight of keyword search vs dense search when fusing ranks (1.0 = equal).
+    sparse_weight: float = 1.0
     score_threshold: float | None = None
     # Metadata filters applied to every query unless overridden at request time.
     filters: dict[str, Any] = Field(default_factory=dict)

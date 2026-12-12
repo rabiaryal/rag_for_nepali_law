@@ -1,0 +1,6 @@
+# Dense search + cross-encoder rerank of the top 30 candidates.
+retrieval:
+  mode: dense
+  rerank_enabled: true
+  top_k: 30
+  rerank_top_k: 5

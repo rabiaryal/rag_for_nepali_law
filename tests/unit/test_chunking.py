@@ -99,3 +99,24 @@ def test_min_tokens_filter_drops_tiny_sections() -> None:
     cfg = ChunkingConfig(min_tokens=20, max_section_tokens=300, overlap_tokens=10)
     chunks = chunk_document(_doc(pages), cfg)
     assert all(c.token_count >= 20 for c in chunks)
+
+
+def test_embedding_text_adds_law_and_section_context() -> None:
+    from nepal_law_rag.ingestion.models import Chunk
+
+    chunk = Chunk(
+        chunk_id="c",
+        doc_id="d",
+        law_name="श्रम ऐन २०७४",
+        law_name_en="Labour Act 2074",
+        part="भाग १",
+        section_number="28",
+        page=3,
+        language="ne",
+        source_url="u",
+        text="काम गर्ने समय",
+    )
+    embedded = chunk.embedding_text()
+    assert embedded.startswith("श्रम ऐन २०७४ | Labour Act 2074 | भाग १ | धारा 28\n")
+    assert embedded.endswith("काम गर्ने समय")
+    assert chunk.text == "काम गर्ने समय"  # displayed text is untouched

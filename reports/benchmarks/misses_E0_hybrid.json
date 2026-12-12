@@ -1,0 +1,1508 @@
+[
+ {
+  "id": "q001",
+  "question": "नेपालको संविधानमा राष्ट्रिय सभाको सदस्य संख्या कति हो?",
+  "gold": [
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "86"
+   }
+  ],
+  "top5": [
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "85",
+    "page": 43
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "87",
+    "page": 44
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "84",
+    "page": 42
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "76",
+    "page": 50
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "302",
+    "page": 164
+   }
+  ]
+ },
+ {
+  "id": "q003",
+  "question": "संविधानको कुन धारामा मौलिक हकहरू वर्णन गरिएको छ?",
+  "gold": [
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "17"
+   }
+  ],
+  "top5": [
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "130",
+    "page": 64
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "19",
+    "page": 147
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "47",
+    "page": 20
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "15",
+    "page": 6
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "56",
+    "page": 32
+   }
+  ]
+ },
+ {
+  "id": "q008",
+  "question": "Under which article can a citizen approach the Supreme Court for enforcement of fundamental rights?",
+  "gold": [
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "133"
+   }
+  ],
+  "top5": [
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "296",
+    "page": 158
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "130",
+    "page": 64
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "26",
+    "page": 13
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "19",
+    "page": 147
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "137",
+    "page": 67
+   }
+  ]
+ },
+ {
+  "id": "q013",
+  "question": "श्रम संहिता अनुसार वार्षिक बिदाको हक कुन धारामा छ?",
+  "gold": [
+   {
+    "doc_id": "labour_act_2074_ne",
+    "section": "49"
+   }
+  ],
+  "top5": [
+   {
+    "doc_id": "labour_act_2074_ne",
+    "section": "44",
+    "page": 19
+   },
+   {
+    "doc_id": "labour_act_2074_ne",
+    "section": "50",
+    "page": 21
+   },
+   {
+    "doc_id": "labour_act_2074_ne",
+    "section": "41",
+    "page": 18
+   },
+   {
+    "doc_id": "labour_act_2074_ne",
+    "section": "131",
+    "page": 67
+   },
+   {
+    "doc_id": "labour_act_2074_ne",
+    "section": "42",
+    "page": 18
+   }
+  ]
+ },
+ {
+  "id": "q014",
+  "question": "What penalty does the Labour Act impose for violating its provisions?",
+  "gold": [
+   {
+    "doc_id": "labour_act_2074_ne",
+    "section": "131"
+   }
+  ],
+  "top5": [
+   {
+    "doc_id": "labour_act_2074_ne",
+    "section": "164",
+    "page": 84
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "26",
+    "page": 13
+   },
+   {
+    "doc_id": "labour_act_2074_ne",
+    "section": "163",
+    "page": 81
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "296",
+    "page": 158
+   },
+   {
+    "doc_id": "labour_act_2074_ne",
+    "section": "168",
+    "page": 87
+   }
+  ]
+ },
+ {
+  "id": "q015",
+  "question": "श्रम संहिता उल्लंघनमा जरिवाना कति सम्म हुन्छ?",
+  "gold": [
+   {
+    "doc_id": "labour_act_2074_ne",
+    "section": "62"
+   }
+  ],
+  "top5": [
+   {
+    "doc_id": "labour_act_2074_ne",
+    "section": "163",
+    "page": 81
+   },
+   {
+    "doc_id": "labour_act_2074_ne",
+    "section": "154",
+    "page": 80
+   },
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "113",
+    "page": 41
+   },
+   {
+    "doc_id": "labour_act_2074_ne",
+    "section": "168",
+    "page": 87
+   },
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "191",
+    "page": 73
+   }
+  ]
+ },
+ {
+  "id": "q018",
+  "question": "What is the penalty for selling expired goods under the Consumer Protection Act?",
+  "gold": [
+   {
+    "doc_id": "consumer_protection_act_2075_ne",
+    "section": "40"
+   }
+  ],
+  "top5": [
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "107",
+    "page": 40
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "26",
+    "page": 13
+   },
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "108",
+    "page": 40
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "296",
+    "page": 158
+   },
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "236",
+    "page": 93
+   }
+  ]
+ },
+ {
+  "id": "q020",
+  "question": "What is the limitation period for filing a civil suit under the Muluki Civil Code?",
+  "gold": [
+   {
+    "doc_id": "muluki_civil_code_2074_ne",
+    "section": "29"
+   },
+   {
+    "doc_id": "muluki_civil_code_2074_ne",
+    "section": "41"
+   },
+   {
+    "doc_id": "muluki_civil_code_2074_ne",
+    "section": "53"
+   },
+   {
+    "doc_id": "muluki_civil_code_2074_ne",
+    "section": "84"
+   }
+  ],
+  "top5": [
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "1",
+    "page": 2
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "26",
+    "page": 13
+   },
+   {
+    "doc_id": "muluki_civil_code_2074_ne",
+    "section": "350",
+    "page": 117
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "296",
+    "page": 158
+   },
+   {
+    "doc_id": "muluki_civil_code_2074_ne",
+    "section": "1",
+    "page": 1
+   }
+  ]
+ },
+ {
+  "id": "q025",
+  "question": "हत्याको अपराधमा कति वर्षसम्मको सजाय हुन्छ?",
+  "gold": [
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "177"
+   }
+  ],
+  "top5": [
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "213",
+    "page": 83
+   },
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "182",
+    "page": 70
+   },
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "57",
+    "page": 26
+   },
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "242",
+    "page": 95
+   },
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "206",
+    "page": 80
+   }
+  ]
+ },
+ {
+  "id": "q026",
+  "question": "Under the Muluki Criminal Code, what is the limitation period for prosecuting an offence?",
+  "gold": [
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "74"
+   },
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "103"
+   }
+  ],
+  "top5": [
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "17",
+    "page": 6
+   },
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "1",
+    "page": 2
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "26",
+    "page": 13
+   },
+   {
+    "doc_id": "muluki_civil_code_2074_ne",
+    "section": "350",
+    "page": 117
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "296",
+    "page": 158
+   }
+  ]
+ },
+ {
+  "id": "q030",
+  "question": "Which body hears appeals under the Right to Information Act?",
+  "gold": [
+   {
+    "doc_id": "right_to_information_act_2064_ne",
+    "section": "10"
+   },
+   {
+    "doc_id": "right_to_information_act_2064_ne",
+    "section": "34"
+   }
+  ],
+  "top5": [
+   {
+    "doc_id": "electronic_transactions_act_2063_ne",
+    "section": "66",
+    "page": 29
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "26",
+    "page": 13
+   },
+   {
+    "doc_id": "right_to_information_act_2064_ne",
+    "section": "19",
+    "page": 10
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "296",
+    "page": 158
+   },
+   {
+    "doc_id": "right_to_information_act_2064_ne",
+    "section": "3",
+    "page": 3
+   }
+  ]
+ },
+ {
+  "id": "q034",
+  "question": "What is the punishment for computer-related offences under the Electronic Transactions Act?",
+  "gold": [
+   {
+    "doc_id": "electronic_transactions_act_2063_ne",
+    "section": "44"
+   },
+   {
+    "doc_id": "electronic_transactions_act_2063_ne",
+    "section": "45"
+   },
+   {
+    "doc_id": "electronic_transactions_act_2063_ne",
+    "section": "52"
+   },
+   {
+    "doc_id": "electronic_transactions_act_2063_ne",
+    "section": "53"
+   }
+  ],
+  "top5": [
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "242",
+    "page": 95
+   },
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "108",
+    "page": 40
+   },
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "748",
+    "page": 20
+   },
+   {
+    "doc_id": "electronic_transactions_act_2063_ne",
+    "section": "2",
+    "page": 2
+   },
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "138",
+    "page": 52
+   }
+  ]
+ },
+ {
+  "id": "q039",
+  "question": "स्थानीय तहमा स्थानीय निकायको कार्यकाल कति हो?",
+  "gold": [
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "215"
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "216"
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "225"
+   }
+  ],
+  "top5": [
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "221",
+    "page": 106
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "302",
+    "page": 164
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "85",
+    "page": 43
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "213",
+    "page": 100
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "175",
+    "page": 86
+   }
+  ]
+ },
+ {
+  "id": "q040",
+  "question": "What is the tenure of local government in Nepal?",
+  "gold": [
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "215"
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "216"
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "225"
+   }
+  ],
+  "top5": [
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "221",
+    "page": 106
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "26",
+    "page": 13
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "213",
+    "page": 100
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "296",
+    "page": 158
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "85",
+    "page": 43
+   }
+  ]
+ },
+ {
+  "id": "q045",
+  "question": "हडताल गर्ने अधिकार श्रम संहितामा कसरी व्यवस्था गरिएको छ?",
+  "gold": [
+   {
+    "doc_id": "labour_act_2074_ne",
+    "section": "121"
+   },
+   {
+    "doc_id": "labour_act_2074_ne",
+    "section": "125"
+   },
+   {
+    "doc_id": "labour_act_2074_ne",
+    "section": "126"
+   }
+  ],
+  "top5": [
+   {
+    "doc_id": "labour_act_2074_ne",
+    "section": "2",
+    "page": 1
+   },
+   {
+    "doc_id": "labour_act_2074_ne",
+    "section": "103",
+    "page": 50
+   },
+   {
+    "doc_id": "labour_act_2074_ne",
+    "section": "3",
+    "page": 1
+   },
+   {
+    "doc_id": "labour_act_2074_ne",
+    "section": "151",
+    "page": 78
+   },
+   {
+    "doc_id": "labour_act_2074_ne",
+    "section": "153",
+    "page": 79
+   }
+  ]
+ },
+ {
+  "id": "q046",
+  "question": "Under what conditions is a strike lawful under the Labour Act?",
+  "gold": [
+   {
+    "doc_id": "labour_act_2074_ne",
+    "section": "121"
+   }
+  ],
+  "top5": [
+   {
+    "doc_id": "labour_act_2074_ne",
+    "section": "126",
+    "page": 66
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "26",
+    "page": 13
+   },
+   {
+    "doc_id": "labour_act_2074_ne",
+    "section": "128",
+    "page": 66
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "296",
+    "page": 158
+   },
+   {
+    "doc_id": "labour_act_2074_ne",
+    "section": "127",
+    "page": 66
+   }
+  ]
+ },
+ {
+  "id": "q048",
+  "question": "What is the minimum marriage age under the Muluki Civil Code?",
+  "gold": [
+   {
+    "doc_id": "muluki_civil_code_2074_ne",
+    "section": "32"
+   },
+   {
+    "doc_id": "muluki_civil_code_2074_ne",
+    "section": "70"
+   }
+  ],
+  "top5": [
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "173",
+    "page": 67
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "26",
+    "page": 13
+   },
+   {
+    "doc_id": "muluki_civil_code_2074_ne",
+    "section": "172",
+    "page": 55
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "296",
+    "page": 158
+   },
+   {
+    "doc_id": "muluki_civil_code_2074_ne",
+    "section": "1",
+    "page": 1
+   }
+  ]
+ },
+ {
+  "id": "q051",
+  "question": "सूचना नदिई वा ढाकाउँदा के हुन्छ?",
+  "gold": [
+   {
+    "doc_id": "right_to_information_act_2064_ne",
+    "section": "29"
+   }
+  ],
+  "top5": [
+   {
+    "doc_id": "right_to_information_act_2064_ne",
+    "section": "32",
+    "page": 14
+   },
+   {
+    "doc_id": "consumer_protection_act_2075_ne",
+    "section": "37",
+    "page": 24
+   },
+   {
+    "doc_id": "right_to_information_act_2064_ne",
+    "section": "7",
+    "page": 6
+   },
+   {
+    "doc_id": "right_to_information_act_2064_ne",
+    "section": "3",
+    "page": 3
+   },
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "77",
+    "page": 32
+   }
+  ]
+ },
+ {
+  "id": "q052",
+  "question": "What can I do if a public office refuses to give me information?",
+  "gold": [
+   {
+    "doc_id": "right_to_information_act_2064_ne",
+    "section": "9"
+   },
+   {
+    "doc_id": "right_to_information_act_2064_ne",
+    "section": "10"
+   }
+  ],
+  "top5": [
+   {
+    "doc_id": "right_to_information_act_2064_ne",
+    "section": "32",
+    "page": 14
+   },
+   {
+    "doc_id": "right_to_information_act_2064_ne",
+    "section": "30",
+    "page": 14
+   },
+   {
+    "doc_id": "right_to_information_act_2064_ne",
+    "section": "35",
+    "page": 15
+   },
+   {
+    "doc_id": "right_to_information_act_2064_ne",
+    "section": "3",
+    "page": 3
+   },
+   {
+    "doc_id": "right_to_information_act_2064_ne",
+    "section": "28",
+    "page": 13
+   }
+  ]
+ },
+ {
+  "id": "q053",
+  "question": "दोकानमा खराब सामान किनेमा के गर्ने?",
+  "gold": [
+   {
+    "doc_id": "consumer_protection_act_2075_ne",
+    "section": "14"
+   },
+   {
+    "doc_id": "consumer_protection_act_2075_ne",
+    "section": "36"
+   },
+   {
+    "doc_id": "consumer_protection_act_2075_ne",
+    "section": "51"
+   }
+  ],
+  "top5": [
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "244",
+    "page": 96
+   },
+   {
+    "doc_id": "labour_act_2074_ne",
+    "section": "131",
+    "page": 67
+   },
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "108",
+    "page": 40
+   },
+   {
+    "doc_id": "labour_act_2074_ne",
+    "section": "131",
+    "page": 67
+   },
+   {
+    "doc_id": "consumer_protection_act_2075_ne",
+    "section": "38",
+    "page": 24
+   }
+  ]
+ },
+ {
+  "id": "q054",
+  "question": "What are my rights if a shop sells me a defective product?",
+  "gold": [
+   {
+    "doc_id": "consumer_protection_act_2075_ne",
+    "section": "3"
+   },
+   {
+    "doc_id": "consumer_protection_act_2075_ne",
+    "section": "14"
+   },
+   {
+    "doc_id": "consumer_protection_act_2075_ne",
+    "section": "50"
+   },
+   {
+    "doc_id": "consumer_protection_act_2075_ne",
+    "section": "51"
+   }
+  ],
+  "top5": [
+   {
+    "doc_id": "muluki_civil_code_2074_ne",
+    "section": "684",
+    "page": 241
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "26",
+    "page": 13
+   },
+   {
+    "doc_id": "consumer_protection_act_2075_ne",
+    "section": "15",
+    "page": 11
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "296",
+    "page": 158
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "44",
+    "page": 19
+   }
+  ]
+ },
+ {
+  "id": "q056",
+  "question": "Which article prohibits untouchability in Nepal?",
+  "gold": [
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "24"
+   }
+  ],
+  "top5": [
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "65",
+    "page": 29
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "26",
+    "page": 13
+   },
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "105",
+    "page": 39
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "296",
+    "page": 158
+   },
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "155",
+    "page": 61
+   }
+  ]
+ },
+ {
+  "id": "q057",
+  "question": "नेपालमा महिला उत्पीडन विरुद्ध कुन ऐन लागू हुन्छ?",
+  "gold": [
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "219"
+   }
+  ],
+  "top5": [
+   {
+    "doc_id": "labour_act_2074_ne",
+    "section": "180",
+    "page": 90
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "252",
+    "page": 132
+   },
+   {
+    "doc_id": "electronic_transactions_act_2063_ne",
+    "section": "1",
+    "page": 1
+   },
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "228",
+    "page": 90
+   },
+   {
+    "doc_id": "electronic_transactions_act_2063_ne",
+    "section": "77",
+    "page": 32
+   }
+  ]
+ },
+ {
+  "id": "q060",
+  "question": "What does the Electronic Transactions Act say about data privacy?",
+  "gold": [
+   {
+    "doc_id": "electronic_transactions_act_2063_ne",
+    "section": "48"
+   }
+  ],
+  "top5": [
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "298",
+    "page": 119
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "26",
+    "page": 13
+   },
+   {
+    "doc_id": "electronic_transactions_act_2063_ne",
+    "section": "3",
+    "page": 1
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "296",
+    "page": 158
+   },
+   {
+    "doc_id": "electronic_transactions_act_2063_ne",
+    "section": "37",
+    "page": 20
+   }
+  ]
+ },
+ {
+  "id": "q064",
+  "question": "If a consumer buys expired medicine, which provisions of the Consumer Protection Act and the Muluki Civil Code apply?",
+  "gold": [
+   {
+    "doc_id": "consumer_protection_act_2075_ne",
+    "section": "3"
+   }
+  ],
+  "top5": [
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "236",
+    "page": 93
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "26",
+    "page": 13
+   },
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "235",
+    "page": 93
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "296",
+    "page": 158
+   },
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "237",
+    "page": 94
+   }
+  ]
+ },
+ {
+  "id": "q068",
+  "question": "श्रम संहितामा बाल श्रमबारे के व्यवस्था छ?",
+  "gold": [
+   {
+    "doc_id": "labour_act_2074_ne",
+    "section": "5"
+   }
+  ],
+  "top5": [
+   {
+    "doc_id": "labour_act_2074_ne",
+    "section": "3",
+    "page": 1
+   },
+   {
+    "doc_id": "labour_act_2074_ne",
+    "section": "103",
+    "page": 50
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "51",
+    "page": 22
+   },
+   {
+    "doc_id": "labour_act_2074_ne",
+    "section": "181",
+    "page": 91
+   },
+   {
+    "doc_id": "labour_act_2074_ne",
+    "section": "92",
+    "page": 43
+   }
+  ]
+ },
+ {
+  "id": "q072",
+  "question": "संविधान अनुसार न्यायाधीश कसरी नियुक्त हुन्छ?",
+  "gold": [
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "129"
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "153"
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "154"
+   }
+  ],
+  "top5": [
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "300",
+    "page": 163
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "291",
+    "page": 156
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "284",
+    "page": 152
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "151",
+    "page": 74
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "130",
+    "page": 64
+   }
+  ]
+ },
+ {
+  "id": "q073",
+  "question": "How are judges appointed to the Supreme Court of Nepal?",
+  "gold": [
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "129"
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "153"
+   }
+  ],
+  "top5": [
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "296",
+    "page": 158
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "151",
+    "page": 74
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "26",
+    "page": 13
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "104",
+    "page": 53
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "127",
+    "page": 63
+   }
+  ]
+ },
+ {
+  "id": "q076",
+  "question": "कम्पनीले उपभोक्तालाई गलत जानकारी दिए के हुन्छ?",
+  "gold": [
+   {
+    "doc_id": "consumer_protection_act_2075_ne",
+    "section": "16"
+   }
+  ],
+  "top5": [
+   {
+    "doc_id": "consumer_protection_act_2075_ne",
+    "section": "36",
+    "page": 23
+   },
+   {
+    "doc_id": "consumer_protection_act_2075_ne",
+    "section": "7",
+    "page": 7
+   },
+   {
+    "doc_id": "right_to_information_act_2064_ne",
+    "section": "35",
+    "page": 15
+   },
+   {
+    "doc_id": "consumer_protection_act_2075_ne",
+    "section": "3",
+    "page": 4
+   },
+   {
+    "doc_id": "muluki_civil_code_2074_ne",
+    "section": "687",
+    "page": 242
+   }
+  ]
+ },
+ {
+  "id": "q080",
+  "question": "श्रम संहितामा सेवानिवृत्ति उमेर कति हो?",
+  "gold": [
+   {
+    "doc_id": "labour_act_2074_ne",
+    "section": "147"
+   }
+  ],
+  "top5": [
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "130",
+    "page": 64
+   },
+   {
+    "doc_id": "labour_act_2074_ne",
+    "section": "183",
+    "page": 91
+   },
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "223",
+    "page": 88
+   },
+   {
+    "doc_id": "muluki_civil_code_2074_ne",
+    "section": "33",
+    "page": 8
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "249",
+    "page": 126
+   }
+  ]
+ },
+ {
+  "id": "q084",
+  "question": "सूचनाको हकसम्बन्धी ऐन कुन सन् मा लागू भयो?",
+  "gold": [
+   {
+    "doc_id": "right_to_information_act_2064_ne",
+    "section": "1"
+   }
+  ],
+  "top5": [
+   {
+    "doc_id": "right_to_information_act_2064_ne",
+    "section": null,
+    "page": 1
+   },
+   {
+    "doc_id": "right_to_information_act_2064_ne",
+    "section": "3",
+    "page": 3
+   },
+   {
+    "doc_id": "right_to_information_act_2064_ne",
+    "section": "19",
+    "page": 10
+   },
+   {
+    "doc_id": "right_to_information_act_2064_ne",
+    "section": "2",
+    "page": 1
+   },
+   {
+    "doc_id": "right_to_information_act_2064_ne",
+    "section": "5",
+    "page": 5
+   }
+  ]
+ },
+ {
+  "id": "q094",
+  "question": "संविधानमा आपतकालीन अवस्था कसरी घोषणा हुन्छ?",
+  "gold": [
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "273"
+   }
+  ],
+  "top5": [
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "272",
+    "page": 145
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "272",
+    "page": 145
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "302",
+    "page": 164
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "294",
+    "page": 157
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "19",
+    "page": 147
+   }
+  ]
+ },
+ {
+  "id": "q095",
+  "question": "Under which article can a state of emergency be declared in Nepal?",
+  "gold": [
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "273"
+   }
+  ],
+  "top5": [
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "296",
+    "page": 158
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "272",
+    "page": 145
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "26",
+    "page": 13
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "272",
+    "page": 145
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "267",
+    "page": 142
+   }
+  ]
+ },
+ {
+  "id": "q097",
+  "question": "What are the bail provisions under the Muluki Criminal Code?",
+  "gold": [
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "100"
+   }
+  ],
+  "top5": [
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "141",
+    "page": 54
+   },
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "71",
+    "page": 30
+   },
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "67",
+    "page": 29
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "3",
+    "page": 180
+   },
+   {
+    "doc_id": "muluki_civil_code_2074_ne",
+    "section": "350",
+    "page": 117
+   }
+  ]
+ },
+ {
+  "id": "q116",
+  "question": "संविधान अनुसार नेपालको राजधानी कुन छ?",
+  "gold": [
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "288"
+   }
+  ],
+  "top5": [
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "287",
+    "page": 154
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "302",
+    "page": 164
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "1",
+    "page": 3
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "11",
+    "page": 5
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "2",
+    "page": 1
+   }
+  ]
+ },
+ {
+  "id": "q117",
+  "question": "Which city is the capital of Nepal according to the Constitution?",
+  "gold": [
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "288"
+   }
+  ],
+  "top5": [
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "296",
+    "page": 158
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "104",
+    "page": 53
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "287",
+    "page": 154
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "26",
+    "page": 13
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "289",
+    "page": 156
+   }
+  ]
+ },
+ {
+  "id": "q122",
+  "question": "मुलुकी नागरिक संहितामा ऋण सम्बन्धी नियम के हो?",
+  "gold": [
+   {
+    "doc_id": "muluki_civil_code_2074_ne",
+    "section": "54"
+   }
+  ],
+  "top5": [
+   {
+    "doc_id": "muluki_civil_code_2074_ne",
+    "section": "2",
+    "page": 1
+   },
+   {
+    "doc_id": "muluki_civil_code_2074_ne",
+    "section": null,
+    "page": 1
+   },
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "2",
+    "page": 2
+   },
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "39",
+    "page": 15
+   },
+   {
+    "doc_id": "muluki_criminal_code_2074_ne",
+    "section": "113",
+    "page": 41
+   }
+  ]
+ },
+ {
+  "id": "q130",
+  "question": "इलेक्ट्रोनिक लेनदेन ऐन र सूचनाको हकसम्बन्धी ऐन दुवैमा सूचना भण्डारणबारे के छ?",
+  "gold": [
+   {
+    "doc_id": "electronic_transactions_act_2063_ne",
+    "section": "6"
+   },
+   {
+    "doc_id": "right_to_information_act_2064_ne",
+    "section": "28"
+   }
+  ],
+  "top5": [
+   {
+    "doc_id": "right_to_information_act_2064_ne",
+    "section": "3",
+    "page": 3
+   },
+   {
+    "doc_id": "right_to_information_act_2064_ne",
+    "section": null,
+    "page": 1
+   },
+   {
+    "doc_id": "right_to_information_act_2064_ne",
+    "section": "19",
+    "page": 10
+   },
+   {
+    "doc_id": "constitution_2015_ne",
+    "section": "19",
+    "page": 10
+   },
+   {
+    "doc_id": "right_to_information_act_2064_ne",
+    "section": "2",
+    "page": 1
+   }
+  ]
+ }
+]

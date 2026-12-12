@@ -1,0 +1,231 @@
+[
+ {
+  "tag": "E0",
+  "description": "OCR baseline (nep, psm 6), original chunker",
+  "collection": "nepal_law",
+  "mode": "dense",
+  "sparse_weight": 1.0,
+  "date": "2026-12-12",
+  "all": {
+   "recall@1": 0.0746,
+   "recall@5": 0.1667,
+   "recall@10": 0.1974,
+   "recall@20": 0.2632,
+   "recall@50": 0.3684,
+   "recall@100": 0.443,
+   "law_recall@5": 0.9605,
+   "mrr": 0.1263,
+   "n": 114
+  },
+  "verified": null
+ },
+ {
+  "tag": "E0",
+  "description": "OCR baseline (nep, psm 6), original chunker",
+  "collection": "nepal_law",
+  "mode": "hybrid",
+  "sparse_weight": 1.0,
+  "date": "2026-12-12",
+  "all": {
+   "recall@1": 0.0219,
+   "recall@5": 0.1316,
+   "recall@10": 0.2018,
+   "recall@20": 0.2456,
+   "recall@50": 0.3728,
+   "recall@100": 0.4342,
+   "law_recall@5": 0.9693,
+   "mrr": 0.0829,
+   "n": 114
+  },
+  "verified": null
+ },
+ {
+  "tag": "E0",
+  "description": "OCR text, original chunker",
+  "collection": "nepal_law",
+  "mode": "dense",
+  "sparse_weight": 1.0,
+  "gold": "golden_v2",
+  "date": "2026-12-12",
+  "all": {
+   "recall@1": 0.3167,
+   "recall@5": 0.5842,
+   "recall@10": 0.6667,
+   "recall@20": 0.7105,
+   "recall@50": 0.7921,
+   "recall@100": 0.8114,
+   "law_recall@5": 0.9684,
+   "mrr": 0.5377,
+   "n": 95
+  },
+  "verified": null
+ },
+ {
+  "tag": "E0",
+  "description": "OCR text, original chunker",
+  "collection": "nepal_law",
+  "mode": "hybrid",
+  "sparse_weight": 1.0,
+  "gold": "golden_v2",
+  "date": "2026-12-12",
+  "all": {
+   "recall@1": 0.1965,
+   "recall@5": 0.4842,
+   "recall@10": 0.5825,
+   "recall@20": 0.6491,
+   "recall@50": 0.7675,
+   "recall@100": 0.8009,
+   "law_recall@5": 0.9737,
+   "mrr": 0.4014,
+   "n": 95
+  },
+  "verified": null
+ },
+ {
+  "tag": "E1",
+  "description": "Chunker v2: OCR-aware headings + sequence guard",
+  "collection": "nepal_law_e1",
+  "mode": "dense",
+  "sparse_weight": 1.0,
+  "gold": "golden_v2",
+  "date": "2026-12-12",
+  "all": {
+   "recall@1": 0.3904,
+   "recall@5": 0.7,
+   "recall@10": 0.8053,
+   "recall@20": 0.8579,
+   "recall@50": 0.9553,
+   "recall@100": 0.964,
+   "law_recall@5": 0.9684,
+   "mrr": 0.6452,
+   "n": 95
+  },
+  "verified": null
+ },
+ {
+  "tag": "E1",
+  "description": "Chunker v2: OCR-aware headings + sequence guard",
+  "collection": "nepal_law_e1",
+  "mode": "hybrid",
+  "sparse_weight": 1.0,
+  "gold": "golden_v2",
+  "date": "2026-12-12",
+  "all": {
+   "recall@1": 0.2158,
+   "recall@5": 0.586,
+   "recall@10": 0.6816,
+   "recall@20": 0.7711,
+   "recall@50": 0.9307,
+   "recall@100": 0.964,
+   "law_recall@5": 0.9632,
+   "mrr": 0.4735,
+   "n": 95
+  },
+  "verified": null
+ },
+ {
+  "tag": "E2",
+  "description": "+ context header (law, part, section) in embedded text",
+  "collection": "nepal_law_e2",
+  "mode": "dense",
+  "sparse_weight": 1.0,
+  "gold": "golden_v2",
+  "date": "2026-12-12",
+  "all": {
+   "recall@1": 0.4254,
+   "recall@5": 0.7632,
+   "recall@10": 0.8482,
+   "recall@20": 0.8772,
+   "recall@50": 0.9518,
+   "recall@100": 0.986,
+   "law_recall@5": 0.9684,
+   "mrr": 0.7156,
+   "n": 95
+  },
+  "verified": null
+ },
+ {
+  "tag": "E2",
+  "description": "+ context header (law, part, section) in embedded text",
+  "collection": "nepal_law_e2",
+  "mode": "hybrid",
+  "sparse_weight": 1.0,
+  "gold": "golden_v2",
+  "date": "2026-12-12",
+  "all": {
+   "recall@1": 0.2325,
+   "recall@5": 0.5219,
+   "recall@10": 0.6456,
+   "recall@20": 0.7693,
+   "recall@50": 0.8947,
+   "recall@100": 0.9588,
+   "law_recall@5": 0.9474,
+   "mrr": 0.4524,
+   "n": 95
+  },
+  "verified": null
+ },
+ {
+  "tag": "E3_w0.5",
+  "description": "+ keyword weight 0.5 in rank fusion",
+  "collection": "nepal_law_e2",
+  "mode": "hybrid",
+  "sparse_weight": 0.5,
+  "gold": "golden_v2",
+  "date": "2026-12-12",
+  "all": {
+   "recall@1": 0.2658,
+   "recall@5": 0.6368,
+   "recall@10": 0.743,
+   "recall@20": 0.8491,
+   "recall@50": 0.9184,
+   "recall@100": 0.9719,
+   "law_recall@5": 0.9684,
+   "mrr": 0.5251,
+   "n": 95
+  },
+  "verified": null
+ },
+ {
+  "tag": "E3_w0.25",
+  "description": "+ keyword weight 0.25 in rank fusion",
+  "collection": "nepal_law_e2",
+  "mode": "hybrid",
+  "sparse_weight": 0.25,
+  "gold": "golden_v2",
+  "date": "2026-12-12",
+  "all": {
+   "recall@1": 0.3553,
+   "recall@5": 0.6842,
+   "recall@10": 0.8114,
+   "recall@20": 0.8772,
+   "recall@50": 0.9526,
+   "recall@100": 0.986,
+   "law_recall@5": 0.9632,
+   "mrr": 0.6153,
+   "n": 95
+  },
+  "verified": null
+ },
+ {
+  "tag": "E3_w0.1",
+  "description": "+ keyword weight 0.1 in rank fusion",
+  "collection": "nepal_law_e2",
+  "mode": "hybrid",
+  "sparse_weight": 0.1,
+  "gold": "golden_v2",
+  "date": "2026-12-12",
+  "all": {
+   "recall@1": 0.3886,
+   "recall@5": 0.7281,
+   "recall@10": 0.836,
+   "recall@20": 0.8772,
+   "recall@50": 0.9518,
+   "recall@100": 0.986,
+   "law_recall@5": 0.9526,
+   "mrr": 0.6753,
+   "n": 95
+  },
+  "verified": null
+ }
+]

@@ -1,7 +1,7 @@
-# hybrid_rerank + query routing: section lookups, doc filters, multi-doc decomposition,
+# dense_rerank + query routing: section lookups, doc filters, multi-doc decomposition,
 # and refusal of out-of-scope / chitchat questions before any retrieval happens.
 retrieval:
-  mode: hybrid
+  mode: dense
   rerank_enabled: true
   top_k: 30
   rerank_top_k: 5

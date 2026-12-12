@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 import sys
 import time
 from pathlib import Path
@@ -42,7 +43,10 @@ from nepal_law_rag.routing import QueryRouter, RoutedRetriever
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 logger = logging.getLogger("run_eval")
 
-GOLDEN_PATH = PROJECT_ROOT / "data" / "eval" / "golden.jsonl"
+# NPL_RAG_GOLDEN=data/eval/golden_v2.jsonl selects the rebuilt answer key.
+GOLDEN_PATH = Path(
+    os.environ.get("NPL_RAG_GOLDEN", PROJECT_ROOT / "data" / "eval" / "golden.jsonl")
+)
 REPORTS_DIR = PROJECT_ROOT / "reports"
 EXPERIMENTS_DIR = PROJECT_ROOT / "configs" / "experiments"
 
@@ -57,7 +61,9 @@ def load_golden(
             "and review every item by hand (see data/eval/README.md)."
         )
     items = [
-        json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()
+        json.loads(line)
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line.strip() and '"label_status": "unverifiable"' not in line
     ]
     if language:
         items = [i for i in items if i.get("language") == language]

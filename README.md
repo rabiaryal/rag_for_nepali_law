@@ -13,40 +13,56 @@ This project lets you ask in Nepali or English and get an answer that cites
 confident wrong answer about the law is harmful, it is built **evaluation-first**: a
 golden question set, automated metrics and a release gate decide whether it is good enough.
 
-**Current status: retrieval is below the release target**, mainly because Nepali text is
-corrupted in the PDF text layer. OCR fixes much of this (see [problem faced](#problem-faced)).
+**Current status:** retrieval passes its target (recall@5 **0.76** against 0.55), and answers
+are mostly faithful to the sources (0.84). Answer correctness (0.45 against 0.55) is the one
+gate still failing. Latency and scaling are the current work (see [Scaling](#scaling)).
 
 ## Results
 
-Measured on 2026-12-10/11 on a 16 GB Apple Silicon laptop with `gpt-4o-mini`. The index has
-1,121 chunks before OCR and 1,589 after.
+![Retrieval recall@5 after each fix](reports/benchmarks/fig2_progress.png)
 
-### Retrieval before and after OCR (114 answerable questions, recall@5)
+### Retrieval: what each fix changed
 
-![Retrieval recall@5 before and after OCR](reports/benchmarks/recall_comparison.png)
+recall@5 = the share of questions whose correct law section is among the top 5 results.
+All rows use the rebuilt answer key (95 verified questions) except the first.
 
-| Config | recall@5 before | recall@5 after | MRR before | MRR after | p95 latency |
-|---|---|---|---|---|---|
-| `dense_only` | 0.044 | **0.167** | 0.024 | 0.117 | 0.10 s |
-| `hybrid` | 0.035 | **0.132** | 0.023 | 0.077 | 0.17 s |
-| `hybrid_rerank` | 0.061 | **0.180** | 0.047 | 0.133 | 6.35 s |
-| `agentic` (routing) | 0.083 | **0.175** | 0.077 | 0.147 | 10.51 s |
+| Step | What changed | recall@5 | recall@100 |
+|---|---|---|---|
+| Start | Original answer key, text read from the PDFs | 0.044 | |
+| OCR | Original answer key, text from OCR | 0.167 | 0.443 |
+| **Answer key rebuilt** | Same OCR index, scored fairly | **0.584** | 0.811 |
+| **Chunker v2** | Section headings recovered | **0.700** | 0.964 |
+| **Context headers** | Law and section name added to each chunk | **0.763** | 0.986 |
 
-OCR improved recall@5 by two to four times. It is still below the release target of 0.55.
+### Final comparison (best index, rebuilt key)
 
-### Answer quality before OCR (`hybrid_rerank`, first 40 questions only)
+![Final comparison](reports/benchmarks/fig5_final.png)
 
-| Metric | Overall | English | Nepali | Gate threshold |
+| Config | recall@5 | recall@10 | MRR | p95 latency |
 |---|---|---|---|---|
-| Faithfulness | 0.491 | 0.429 | 0.522 | 0.70 |
-| Answer correctness | 0.217 | 0.336 | 0.101 | 0.55 |
-| Context precision | 0.546 | | | 0.50 |
+| **`dense_only`** | **0.763** | 0.848 | 0.714 | **0.10 s** |
+| `agentic` (routing) | 0.739 | 0.819 | 0.702 | 8.17 s |
+| `dense_rerank` | 0.721 | 0.798 | 0.679 | 4.50 s |
+| `hybrid_rerank` | 0.716 | 0.804 | 0.685 | 5.05 s |
+| `hybrid` | 0.493 | 0.654 | 0.436 | 0.12 s |
 
-p50 latency 6.9 s, p95 11.1 s, cost **$0.41 per 1,000 questions**.
+Plain dense search is both the most accurate and the fastest. The latencies above were
+measured while the laptop was short of memory, so treat them as rough; the
+[Scaling](#scaling) section has clean measurements.
 
-This is a sample, not the full set: it is the *first* 40 questions (not random) and contains
-no unanswerable ones, so refusal accuracy was not measured. Scores are judged by the same
-model that writes the answers.
+### Answer quality (first 40 questions, dense + rerank)
+
+| Metric | Before the fixes | After | Gate |
+|---|---|---|---|
+| Faithfulness | 0.49 | **0.84** | 0.70 pass |
+| Answer correctness | 0.22 | **0.45** | 0.55 **fail** |
+| Context precision | 0.55 | **0.74** | 0.50 pass |
+
+Read this with care. "Before" used the original answer key and reference answers; "after" uses
+reference answers written from the verified sections, so the two are not a perfectly
+like-for-like comparison. It is also a sample (the first 40 verified questions, none of them
+unanswerable, so refusal accuracy was not measured), and the answers are judged by the same
+kind of model that wrote them.
 
 ### Query routing
 
@@ -56,51 +72,172 @@ model that writes the answers.
 | Answerable golden questions wrongly refused | 0/114 |
 | Law filter contains the correct law | 66/66 |
 
-The probes are hand-written for this project and the router prompt was tuned against five
-golden questions it first got wrong, so expect lower numbers on unseen questions.
+The probes are hand-written for this project and the router prompt was tuned on five questions
+it first got wrong, so expect lower numbers on unseen questions. Routing did not improve
+recall (0.739 against 0.763 for plain dense search) and adds about 1 s; it is useful for
+refusing off-topic questions and looking up named sections, not for accuracy.
 
-## problem faced
+## Problems and how each was solved
 
-### 1. Ingestion trusts the PDF text layer
+Each problem below was found by measuring, not guessing. Every experiment is logged in
+`reports/benchmarks/experiments.json` and can be re-run with `scripts/retrieval_diagnostics.py`.
 
-The PDFs use legacy Nepali fonts, so the text stored inside them is wrong (`हकः` becomes
-`िकः`) and search runs on damaged text.
+### 1. The test itself was wrong
 
-**Solution:** ignore the text layer and OCR every page with Tesseract (Nepali).
+**Symptom:** recall@5 was 0.17 even though the right *law* was in the top 5 for 97% of questions.
 
-**Implemented:** Yes. recall@5 improved two to four times.
+**How we found it:** we measured how far down the results the answer sits. Even the top 100
+results held the right section only 44% of the time, which is too low for a ranking problem.
+So we checked the golden set: an LLM read only each gold section's text (never retrieval
+results) and said whether it contained the answer. **Only 18 of 114 did.** For example, the
+Labour Act question "maximum working hours" pointed at the probation section, and the
+National Assembly question pointed at the House of Representatives article.
 
-### 2. Chunking depends on detecting section headings
+**Fix:** rebuild the answer key from the law text itself (`scripts/relabel_golden.py`). An LLM
+picks candidate sections from the law's table of contents, a second pass verifies each against
+the full section text, and the retriever is never consulted. 95 questions were verified, 19
+could not be (and are excluded), 18 are unanswerable. The original file is kept as
+`golden.jsonl`; the new one is `golden_v2.jsonl`.
 
-When detection fails, sections are lost silently. Before OCR the whole Civil Code had none.
+**Result:** the same index went from recall@5 0.167 to **0.584**.
 
-**Solution:** validate each document after chunking and stop ingestion if sections are missing.
+![Same index, two answer keys](reports/benchmarks/fig1_answer_key.png)
 
-**Implemented:** Partly. OCR recovered the Civil Code (642 sections), and golden sections
-missing from the index fell from 29 to 8. There is no validation step yet.
+**Caveat:** the new labels are LLM-built and I spot-checked only a few. Have a Nepali legal
+reader review them before relying on them.
 
-### 3. A router that can refuse may reject real questions
+### 2. The text read from the PDFs was corrupted
 
-The router refused 5 of 114 answerable questions before even searching.
+**Symptom:** chunks contained text like `सूचनाको िकः` instead of `सूचनाको हकः`.
 
-**Solution:** search when unsure, and let the answer step refuse if the evidence is weak.
+**How we found it:** we listed the fonts inside each PDF. They use legacy Nepali fonts
+(Preeti, Himali), and the Civil Code came out as almost entirely Latin characters. The existing
+OCR fallback only ran on near-empty pages, so it never triggered. We then compared the text layer
+against Tesseract OCR on sample pages: OCR was correct on both.
 
-**Implemented:** Yes. Wrong refusals dropped to 0 of 114.
+**Fix:** OCR every page (`scripts/ocr_pdfs.py`, ingest with `--ocr`). We tested four OCR
+settings on 20 pages and picked Nepali-only with `--psm 6`: it found 35 of 36 section headings,
+against 23 for the default, and removed the English gibberish the default produced.
 
-### 4. Reranking trades speed for ranking quality
+**Result:** on the original key, recall@5 rose from 0.044 to 0.167, and the Civil Code gained
+its first section numbers.
 
-Reranking raises p95 retrieval latency from 0.17 s to 6.35 s.
+### 3. Section headings were lost
 
-**Solution:** rerank fewer candidates, or run the reranker on a GPU.
+**Symptom:** only 163 of the Constitution's 308 articles were found, and questions about
+missing articles could not be answered.
 
-**Implemented:** No.
+**How we found it:** we listed which articles were missing and looked at the OCR text for them.
+OCR reads the full stop after a number as a comma (`९, राष्ट्रिय गान`), sometimes drops the number,
+and cross-reference lines like "धारा ७६ बमोजिम" were being mistaken for headings.
+
+**Fix (chunker v2):** accept `.`, `,`, `।` and `:` after a number; require each heading number to
+continue the sequence, so list items and cross-references are not mistaken for headings; and
+infer a number that OCR dropped from a title ending in a colon.
+
+**Result:** Constitution articles found rose from 163 to **302 of 308**, and recall@5 from
+0.584 to **0.700**.
+
+### 4. Chunks did not say where they came from
+
+**Symptom:** a bare paragraph like "(२) कसैलाई पनि मृत्युदण्डको सजाय..." gives the embedding
+model no clue which law it belongs to.
+
+**Fix:** embed each chunk together with its law name (Nepali and English), part, chapter and
+section number (`--context`). The text shown to users is unchanged.
+
+**Result:** recall@5 rose from 0.700 to **0.763**.
+
+![Recall at different depths](reports/benchmarks/fig3_recall_ceiling.png)
+
+### 5. Keyword (hybrid) search made things worse
+
+**Symptom:** hybrid scored below dense-only, which should not happen when keyword search is set
+up well.
+
+**How we found it:** we broke the result down by question language, counting how often a correct section
+appears in the top 5. Dense search found one for 89% of English and 88% of Nepali questions, so
+cross-language search already works. Hybrid fell to 43% for English questions, because an English
+question shares almost no words with Nepali text, and it also lost on Nepali (79%). We then lowered the keyword weight to 0.5, 0.25 and 0.1:
+recall improved each time but never passed dense-only.
+
+**Fix:** dense search is now the default.
+
+![Keyword weight sweep](reports/benchmarks/fig4_keyword_weight.png)
+
+**Not tested:** the keyword side here is BGE-M3's learned sparse weights, not classic BM25 with a
+Nepali tokenizer. A proper BM25 might behave differently.
+
+### 6. The reranker costs time and did not help
+
+**Symptom:** reranking raised p95 latency from about 0.1 s to about 4.5 s.
+
+**How we found it:** the final comparison. dense + rerank scored 0.721 against 0.763 for dense
+alone. The reranker does rescue weak candidates (hybrid went from 0.493 to 0.716), but only back
+to roughly dense level.
+
+**Fix:** reranking is off by default. Latency work continues in [Scaling](#scaling).
+
+## Scaling
+
+This section is the running record of how the system is made fast enough, in the order it was done.
+
+### Requirements
+
+| Requirement | Target |
+|---|---|
+| Throughput | 22 requests/s average, 50 requests/s peak |
+| Time to first token (TTFT), p95 | under 2–3 s: what the user feels |
+| Retrieval, p95 | under 500 ms |
+| Errors | under 1% |
+
+A full LLM answer takes seconds to write, so the target is TTFT (when the streamed answer
+starts), not the time for the whole answer.
+
+### Latency budget (p95, per request)
+
+| Stage | Budget | Measured |
+|---|---|---|
+| Embed the question + vector search | 130 ms | about 100 ms (dense) |
+| Rerank top 30 | 150–300 ms | about 4,400 ms (noisy: laptop under memory pressure) |
+| LLM time to first token | 800–1,500 ms | not measured yet |
+| App overhead | 100 ms | not measured yet |
+
+### Method
+
+1. Define the requirements (above).
+2. Measure the baseline: per-stage timings and a load test.
+3. Find the one bottleneck limiting the system right now.
+4. Fix only that.
+5. Measure again against the baseline, and repeat until the requirements are met.
+
+Laptop measurements are used to compare changes against each other. The final numbers against
+the requirements need a server, because a laptop cannot sustain this load.
+
+### Scaling log
+
+Every step is recorded here, and raw numbers go to `reports/benchmarks/latency.json` and
+`load_test.json`. Tools: `scripts/benchmark_latency.py` (per-stage timings, recall) and
+`scripts/load_test.py` (throughput, TTFT, errors).
+
+| # | Step | Finding or change | Result | Status |
+|---|---|---|---|---|
+| 1 | Choose the default retrieval method | Dense beat hybrid and every reranked config | recall@5 0.763 at about 0.1 s, against 0.72 at about 4.5 s with a reranker | Done |
+| 2 | Baseline on the laptop | | | Next |
+| 3 | Fix the largest bottleneck | | | |
+| 4 | Make the Docker image lean | The image installs about 2.5 GB of unused GPU libraries | | Planned |
+| 5 | Run several API workers | One process cannot reach the target | | Planned |
+| 6 | Load test on a server | Compare against the requirements | | Planned |
+
+Latency changes already coded but not yet measured: loading the models when the server starts,
+running the router's LLM call in parallel with the first search, and a shorter reranker input.
 
 ## Features
 
-- Hybrid retrieval (BGE-M3 dense + sparse, reciprocal rank fusion) with cross-encoder reranking
+- Dense retrieval over OCR'd, section-aware chunks, with optional keyword search and reranking
 - Query routing with `search_law` / `lookup_section` tools and a recorded tool-call trace
 - Citation validation and refusal when context is insufficient
-- Evaluation suite with a release gate
+- Evaluation suite with a release gate and a verified answer key
 - Langfuse tracing, `/metrics` (latency, cost, cache hits), response cache, daily budget limit
 - React frontend with streamed answers and response timing
 
@@ -112,11 +249,11 @@ uv sync                               # Python dependencies
 docker compose up -d qdrant           # vector database
 uv run python scripts/download_docs.py
 docker compose up -d --build api frontend
-docker compose exec api python scripts/ocr_pdfs.py     # OCR the PDFs (needs Tesseract)
-uv run python scripts/ingest.py --recreate --ocr       # chunk and index
+docker compose exec api python scripts/ocr_pdfs.py                  # OCR the PDFs (needs Tesseract)
+uv run python scripts/ingest.py --recreate --ocr --context          # chunk and index
 ```
 
-Open http://localhost:5173. The first question is slow while the models load.
+Open http://localhost:5173. Without the warm-up, the first question is slow while the models load.
 
 Frontend with hot reload (stop the Docker frontend first):
 
@@ -159,12 +296,13 @@ Source PDFs: `data/raw/*.pdf` + `manifest.json` (source URL, fetch path, bytes).
 
 Precedence (highest wins): environment (`NPL_RAG_*`) > experiment YAML > `configs/base.yaml`.
 
-| Experiment | Retrieval | Routing |
-|---|---|---|
-| `dense_only` | dense | no |
-| `hybrid` | dense + sparse | no |
-| `hybrid_rerank` | hybrid + rerank | no |
-| `agentic` | hybrid + rerank | yes |
+| Experiment | Retrieval | Rerank | Routing |
+|---|---|---|---|
+| `dense_only` (default) | dense | no | no |
+| `dense_rerank` | dense | yes | no |
+| `hybrid` | dense + keyword | no | no |
+| `hybrid_rerank` | dense + keyword | yes | no |
+| `agentic` | dense | yes | yes |
 
 Set `serving.daily_budget_usd` in `configs/base.yaml` to cap daily LLM spend (0 = off).
 
@@ -183,31 +321,33 @@ so the key never reaches the browser.
 
 ## Evaluation
 
-Golden set: `data/eval/golden.jsonl`, 132 items in Nepali and English, 18 of them
-unanswerable (process in `data/eval/README.md`). Thresholds live in `configs/base.yaml`;
+Answer keys: `data/eval/golden.jsonl` (original, 132 items, many labels wrong) and
+`data/eval/golden_v2.jsonl` (rebuilt, 95 verified questions). Select one with
+`NPL_RAG_GOLDEN=data/eval/golden_v2.jsonl`. Thresholds live in `configs/base.yaml`;
 `run_eval.py` exits non-zero when a metric misses one.
 
 ```bash
-uv run python scripts/run_eval.py --compare --retrieval-only     # retrieval, all configs
-uv run python scripts/run_eval.py --config configs/experiments/hybrid_rerank.yaml --subset 40
-uv run python scripts/run_routing_eval.py                        # router
+export NPL_RAG_GOLDEN=data/eval/golden_v2.jsonl
+uv run python scripts/run_eval.py --compare --retrieval-only          # all configs
+uv run python scripts/run_eval.py --config configs/experiments/dense_rerank.yaml --subset 40
+uv run python scripts/retrieval_diagnostics.py --tag E9 --desc "what changed"   # log an experiment
+uv run python scripts/audit_labels.py                                 # check answer-key labels
+uv run python scripts/run_routing_eval.py                             # router
 ```
-
-A full `--compare` with answer scoring takes several hours on a 16 GB laptop.
 
 ## Development
 
 ```bash
-make lint typecheck test        # 120 tests, ruff, mypy strict
+make lint typecheck test        # 122 tests, ruff, mypy strict
 ```
 
 ```
 configs/              base.yaml + experiments/
 frontend/             React + TypeScript UI, nginx proxy
-scripts/              download, ingest, evaluation
+scripts/              download, OCR, ingest, evaluation, diagnostics, benchmarks
 src/nepal_law_rag/    api, ingestion, retrieval, routing, generation, evals, observability
-data/                 PDFs, chunks, golden set
-reports/              evaluation reports
+data/                 PDFs, chunks, answer keys
+reports/benchmarks/   experiment records and charts
 ```
 
 ## License

@@ -69,8 +69,12 @@ def index_chunks(
     embedder: Embedder,
     settings: Settings,
     batch_size: int = 32,
+    contextual: bool = False,
 ) -> int:
-    """Embed and upsert chunks. Idempotent: same chunk_id => same point id."""
+    """Embed and upsert chunks. Idempotent: same chunk_id => same point id.
+
+    ``contextual`` embeds each chunk together with its law/part/section header.
+    """
     if not chunks:
         return 0
 
@@ -80,7 +84,7 @@ def index_chunks(
     written = 0
     for start in range(0, len(chunks), batch_size):
         batch = chunks[start : start + batch_size]
-        result = embedder.embed([c.text for c in batch])
+        result = embedder.embed([c.embedding_text() if contextual else c.text for c in batch])
         points: list[PointStruct] = []
         for i, chunk in enumerate(batch):
             sparse = result.sparse[i] if i < len(result.sparse) else {}

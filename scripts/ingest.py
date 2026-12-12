@@ -41,7 +41,9 @@ def _load_manifest() -> list[dict[str, object]]:
     return json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
 
 
-def ingest(recreate: bool = False, limit: int | None = None, ocr: bool = False) -> int:
+def ingest(
+    recreate: bool = False, limit: int | None = None, ocr: bool = False, context: bool = False
+) -> int:
     """Ingest all manifested PDFs; returns number of chunks indexed."""
     config = load_config()
     settings = config.settings
@@ -103,7 +105,7 @@ def ingest(recreate: bool = False, limit: int | None = None, ocr: bool = False) 
         # Idempotency: remove this doc's previous chunks before writing.
         delete_doc(doc_id, settings)
 
-        written = index_chunks(chunks, get_embedder(config), settings)
+        written = index_chunks(chunks, get_embedder(config), settings, contextual=context)
         total += written
         logger.info("Indexed %s: %d chunks", doc_id, written)
 
@@ -127,8 +129,13 @@ def main() -> None:
     parser.add_argument(
         "--ocr", action="store_true", help="Ignore the PDF text layer and OCR every page"
     )
+    parser.add_argument(
+        "--context",
+        action="store_true",
+        help="Embed each chunk with its law / part / section header",
+    )
     args = parser.parse_args()
-    ingest(recreate=args.recreate, limit=args.limit, ocr=args.ocr)
+    ingest(recreate=args.recreate, limit=args.limit, ocr=args.ocr, context=args.context)
 
 
 if __name__ == "__main__":
