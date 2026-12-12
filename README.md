@@ -305,13 +305,16 @@ starts), not the time for the whole answer.
 
 | Stage | Budget | Measured |
 |---|---|---|
-| Embed the question + vector search | 130 ms | about 100 ms (dense) |
-| Rerank top 30 | 150–300 ms | about 4,400 ms (noisy: laptop under memory pressure) |
-| LLM time to first token | 800–1,500 ms | not measured yet |
-| App overhead | 100 ms | not measured yet |
+| Embed the question + vector search | 130 ms | 72 ms median (laptop, 40 questions) |
+| Rerank top 30 | 150–300 ms | 3,523 ms median (laptop, 40 questions) |
+| LLM time to first token | 800–1,500 ms | time to first word 952 ms median without the reranker (laptop, first 15 questions) |
+| App overhead | 100 ms | not measured separately |
 
-**What this means:** the reranker is the one stage far over its budget. Embedding and search already fit.
-The last two stages are still unmeasured.
+**What this means:** the reranker is the one stage far over its budget, at about 20 times the upper end. Embedding and search already fit.
+
+![Retrieval latency after each change](reports/benchmarks/fig6_latency_steps.png)
+
+Trimming the reranker (fewer candidates, shorter inputs) cut its cost but never reached the 500 ms retrieval budget. The best version took 1,268 ms. Turning it off took 85 ms, and recall@5 on the same 40 questions went up, not down.
 
 ### Method
 
@@ -327,23 +330,35 @@ the requirements need a server, because a laptop cannot sustain this load.
 ### Scaling log
 
 Every step is recorded here, and raw numbers go to `reports/benchmarks/latency.json` and
-`load_test.json`. Tools: `scripts/benchmark_latency.py` (per-stage timings, recall) and
-`scripts/load_test.py` (throughput, TTFT, errors).
+`load_test.json`. Tools: `scripts/benchmark_latency.py` (per-stage timings, recall),
+`scripts/load_test.py` (throughput, TTFT, errors) and `scripts/plot_scaling.py` (charts).
 
 | # | Step | Finding or change | Result | Status |
 |---|---|---|---|---|
 | 1 | Choose the default retrieval method | Dense beat hybrid and every reranked config | recall@5 0.763 at about 0.1 s, against 0.72 at about 4.5 s with a reranker | Done |
-| 2 | Baseline on the laptop | | | Next |
-| 3 | Fix the largest bottleneck | | | |
-| 4 | Make the Docker image lean | The image installs about 2.5 GB of unused GPU libraries | | Planned |
-| 5 | Run several API workers | One process cannot reach the target | | Planned |
-| 6 | Load test on a server | Compare against the requirements | | Planned |
+| 2 | Baseline | Per-stage timings on the laptop (L0), and a load test through the API in Docker as originally deployed: hybrid search + reranker (S0) | Reranker 3,523 of 3,635 ms median retrieval. Through the API: 0.09 requests/s at every load, TTFT p95 11.64 s with 1 user and 99.13 s with 8 | Done |
+| 3 | Fix the bottleneck: turn the reranker off | Default is now dense, no reranker (L4, S1) | Retrieval median 3,635 ms to 85 ms. Through the API with 1 user: TTFT p95 11.64 s to 1.93 s, and 0.09 to 0.41 requests/s. With 8 users: TTFT p95 99.13 s to 2.38 s, and 0.09 to 2.32 requests/s | Done |
+| 4 | Find the next limit | Raise concurrency with the new default (S1, S1b) | Peak 5.46 requests/s at 16 users, then 4.33 at 32. TTFT p95 3.38 s at 16 users and 5.96 s at 32. 0% errors at every level. The stage that saturates is not yet isolated | In progress |
+| 5 | Warm the models at startup | First query after a start: 18,406 ms with the reranker, 3,416 ms without it, 49 ms after warm-up (in-process test) | Not yet confirmed inside the Docker container | In progress |
+| 6 | Overlap the router's LLM call with the first search | Router plus search 979 ms median one after the other, 941 ms overlapped (L6a, L6b) | Almost no gain; cause not yet found | Inconclusive |
+| 7 | Make the Docker image lean | The image installs about 2.5 GB of unused GPU libraries | | Planned |
+| 8 | Run several API workers | One process peaks at about 5.5 requests/s | | Planned |
+| 9 | Load test on a server | Compare against the requirements | | Planned |
 
-**What this means:** only step 1 is finished. Steps 2 and 3 will be filled in as they are measured.
+![Load test: before and after](reports/benchmarks/fig7_load_test.png)
 
-Latency changes already coded but not yet measured: loading the models when the server starts,
-running the router's LLM call in parallel with the first search, and a shorter reranker input.
+**What this means:** one change, turning off the reranker, took the system from a request every
+11 seconds to about 2.3 requests per second at 8 users, with the first token under 3 s. That is
+still far from the target of 22 requests per second. One process tops out near 5.5 requests per
+second, and the wait passes 3 s at about 16 users.
 
+Things to know when reading these numbers:
+
+- Laptop figures (L0 to L6) come from calling the retriever directly, on 40 questions. Load-test figures (S0, S1, S1b) go through the API in Docker on the same laptop, with real LLM calls, 24 requests per level for S0 and S1 and 48 for S1b.
+- recall@5 in the latency runs is on those 40 questions, so it differs from the 0.763 on the full set.
+- The first S1b run was served from the response cache and gave about 540 and 1,080 requests/s. It was discarded and repeated with the cache cleared. A load test must use questions the cache has not seen.
+- The first load test (S0) was meant to be the dense default but the container was reading an old config, so it measured hybrid with the reranker. It is kept as the baseline and labelled that way. The Docker image needs rebuilding so the config is baked in correctly.
+- The final numbers against the requirements need a server; see [Method](#method).
 [↑ Back to top](#contents)
 
 ## Features

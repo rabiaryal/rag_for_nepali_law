@@ -1,0 +1,170 @@
+[
+ {
+  "tag": "S0",
+  "description": "Baseline as deployed: hybrid search + reranker (30 candidates), Docker CPU, 1 worker",
+  "levels": [
+   {
+    "concurrency": 1,
+    "requests": 24,
+    "errors": 0.0,
+    "rps": 0.09,
+    "ttft_s": {
+     "p50": 10.27,
+     "p95": 11.64
+    },
+    "total_s": {
+     "p50": 11.09,
+     "p95": 13.0
+    },
+    "mean_ttft_s": 10.36
+   },
+   {
+    "concurrency": 2,
+    "requests": 24,
+    "errors": 0.0,
+    "rps": 0.1,
+    "ttft_s": {
+     "p50": 19.14,
+     "p95": 21.32
+    },
+    "total_s": {
+     "p50": 20.48,
+     "p95": 22.77
+    },
+    "mean_ttft_s": 18.71
+   },
+   {
+    "concurrency": 4,
+    "requests": 24,
+    "errors": 0.0,
+    "rps": 0.09,
+    "ttft_s": {
+     "p50": 42.7,
+     "p95": 46.35
+    },
+    "total_s": {
+     "p50": 43.58,
+     "p95": 47.73
+    },
+    "mean_ttft_s": 42.24
+   },
+   {
+    "concurrency": 8,
+    "requests": 24,
+    "errors": 0.0,
+    "rps": 0.09,
+    "ttft_s": {
+     "p50": 95.3,
+     "p95": 99.13
+    },
+    "total_s": {
+     "p50": 95.82,
+     "p95": 100.27
+    },
+    "mean_ttft_s": 84.65
+   }
+  ]
+ },
+ {
+  "tag": "S1",
+  "description": "Default config: dense, no reranker, Docker CPU, 1 worker",
+  "levels": [
+   {
+    "concurrency": 1,
+    "requests": 24,
+    "errors": 0.0,
+    "rps": 0.41,
+    "ttft_s": {
+     "p50": 1.33,
+     "p95": 1.93
+    },
+    "total_s": {
+     "p50": 2.47,
+     "p95": 3.39
+    },
+    "mean_ttft_s": 1.44
+   },
+   {
+    "concurrency": 2,
+    "requests": 24,
+    "errors": 0.0,
+    "rps": 0.82,
+    "ttft_s": {
+     "p50": 1.27,
+     "p95": 1.77
+    },
+    "total_s": {
+     "p50": 2.37,
+     "p95": 3.31
+    },
+    "mean_ttft_s": 1.35
+   },
+   {
+    "concurrency": 4,
+    "requests": 24,
+    "errors": 0.0,
+    "rps": 1.59,
+    "ttft_s": {
+     "p50": 1.31,
+     "p95": 1.88
+    },
+    "total_s": {
+     "p50": 2.33,
+     "p95": 3.22
+    },
+    "mean_ttft_s": 1.36
+   },
+   {
+    "concurrency": 8,
+    "requests": 24,
+    "errors": 0.0,
+    "rps": 2.32,
+    "ttft_s": {
+     "p50": 1.69,
+     "p95": 2.38
+    },
+    "total_s": {
+     "p50": 2.81,
+     "p95": 3.67
+    },
+    "mean_ttft_s": 1.7
+   }
+  ]
+ },
+ {
+  "tag": "S1b",
+  "description": "Default config, higher concurrency (cache cleared, distinct questions)",
+  "levels": [
+   {
+    "concurrency": 16,
+    "requests": 48,
+    "errors": 0.0,
+    "rps": 5.46,
+    "ttft_s": {
+     "p50": 2.63,
+     "p95": 3.38
+    },
+    "total_s": {
+     "p50": 2.7,
+     "p95": 3.64
+    },
+    "mean_ttft_s": 2.6
+   },
+   {
+    "concurrency": 32,
+    "requests": 48,
+    "errors": 0.0,
+    "rps": 4.33,
+    "ttft_s": {
+     "p50": 5.51,
+     "p95": 5.96
+    },
+    "total_s": {
+     "p50": 5.6,
+     "p95": 6.17
+    },
+    "mean_ttft_s": 4.46
+   }
+  ]
+ }
+]
