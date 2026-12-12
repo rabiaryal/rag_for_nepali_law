@@ -2,6 +2,50 @@
 
 Bilingual (Nepali/English) question answering over Nepal's public laws, with citations.
 
+## Contents
+
+- [At a glance](#at-a-glance)
+- [The problem](#the-problem)
+- [How a request flows](#how-a-request-flows)
+- [Results](#results)
+  - [Retrieval: what each fix changed](#retrieval-what-each-fix-changed)
+  - [Final comparison (best index, rebuilt key)](#final-comparison-best-index-rebuilt-key)
+  - [Answer quality (first 40 questions, dense + rerank)](#answer-quality-first-40-questions-dense--rerank)
+  - [Query routing](#query-routing)
+- [Problems and how each was solved](#problems-and-how-each-was-solved)
+  - [1. The test itself was wrong](#1-the-test-itself-was-wrong)
+  - [2. The text read from the PDFs was corrupted](#2-the-text-read-from-the-pdfs-was-corrupted)
+  - [3. Section headings were lost](#3-section-headings-were-lost)
+  - [4. Chunks did not say where they came from](#4-chunks-did-not-say-where-they-came-from)
+  - [5. Keyword (hybrid) search made things worse](#5-keyword-hybrid-search-made-things-worse)
+  - [6. The reranker costs time and did not help](#6-the-reranker-costs-time-and-did-not-help)
+- [Scaling](#scaling)
+  - [Requirements](#requirements)
+  - [Latency budget (p95, per request)](#latency-budget-p95-per-request)
+  - [Method](#method)
+  - [Scaling log](#scaling-log)
+- [Features](#features)
+- [Quickstart](#quickstart)
+- [Corpus](#corpus)
+  - [Fetching notes (API surprises)](#fetching-notes-api-surprises)
+- [Configuration](#configuration)
+- [API](#api)
+- [Evaluation](#evaluation)
+- [Development](#development)
+- [License](#license)
+- [Glossary](#glossary)
+- [Questions for the author](#questions-for-the-author)
+
+## At a glance
+
+> - **What it does:** you ask a question about Nepal's laws in Nepali or English. It answers and cites `Law § Section`, or refuses when the indexed laws don't cover the question. It is for people who need to find what a law says without reading long Nepali PDFs.
+> - **Retrieval:** recall@5 is **0.763** against a target of 0.55. (recall@5 = how often the right law section is in the top 5 search results.)
+> - **Answers:** faithfulness is **0.84** (answers stick to the sources). Answer correctness is **0.45** against a gate of 0.55, so that check still **fails**.
+> - **Most interesting finding:** the test itself was wrong. The answer key was checked against the law text, and only **18 of 114** labels were correct. Fixing the key moved recall@5 from 0.167 to 0.584 on the same index.
+> - **Status:** retrieval work is done. Scaling work (speed and load) is in progress; see [Scaling](#scaling).
+
+[↑ Back to top](#contents)
+
 ## The problem
 
 Nepal's laws are published as long Nepali-language PDFs: 733 pages across the seven
@@ -11,15 +55,50 @@ section that answers a question means knowing which law to open and reading Nepa
 This project lets you ask in Nepali or English and get an answer that cites
 `Law § Section`, or a refusal when the indexed laws don't cover the question. Because a
 confident wrong answer about the law is harmful, it is built **evaluation-first**: a
-golden question set, automated metrics and a release gate decide whether it is good enough.
+golden question set (questions with known correct sections, also called the answer key),
+automated metrics and a release gate (a set of minimum scores a build must reach) decide whether it is good enough.
 
 **Current status:** retrieval passes its target (recall@5 **0.76** against 0.55), and answers
 are mostly faithful to the sources (0.84). Answer correctness (0.45 against 0.55) is the one
 gate still failing. Latency and scaling are the current work (see [Scaling](#scaling)).
 
+[↑ Back to top](#contents)
+
+## How a request flows
+
+The router and the reranker are optional and off in the default setup. (Query routing means
+deciding what kind of question this is before searching. A reranker is a second model that
+re-orders the top search results.)
+
+```mermaid
+flowchart LR
+    Q["Question (Nepali or English)"] -.-> R["Router (optional)"]
+    Q --> E["Embed the question"]
+    R -.->|"answerable"| E
+    R -.->|"off-topic"| F["Refusal"]
+    E --> S["Dense search in Qdrant"]
+    S -.-> K["Rerank (optional)"]
+    S --> L["LLM writes the answer"]
+    K -.-> L
+    L --> A["Answer with citations, or a refusal"]
+    F --> A
+```
+
+An embedding turns text into a list of numbers so that texts with similar meaning end up close
+together. Qdrant is the vector database that stores the embedded chunks (pieces of law text) and finds the closest ones.
+
+[↑ Back to top](#contents)
+
 ## Results
 
 ![Retrieval recall@5 after each fix](reports/benchmarks/fig2_progress.png)
+
+Terms used in the tables below:
+
+- **recall@5**: the share of questions whose correct law section is among the top 5 results. **recall@10** and **recall@100** are the same with the top 10 and top 100. recall@100 shows whether the right section is retrievable at all.
+- **MRR** (mean reciprocal rank): how high the first correct result sits on average. Higher is better.
+- **nDCG@10**: a score for how well the top 10 results are ordered, giving more credit to correct results near the top.
+- **p95 latency**: 95% of requests finish faster than this time.
 
 ### Retrieval: what each fix changed
 
@@ -33,6 +112,9 @@ All rows use the rebuilt answer key (95 verified questions) except the first.
 | **Answer key rebuilt** | Same OCR index, scored fairly | **0.584** | 0.811 |
 | **Chunker v2** | Section headings recovered | **0.700** | 0.964 |
 | **Context headers** | Law and section name added to each chunk | **0.763** | 0.986 |
+
+**What this means:** every fix raised the score. The largest jump (0.167 to 0.584) came from
+correcting how we measure, not from changing the search. The other steps improved the data the search reads.
 
 ### Final comparison (best index, rebuilt key)
 
@@ -50,13 +132,23 @@ Plain dense search is both the most accurate and the fastest. The latencies abov
 measured while the laptop was short of memory, so treat them as rough; the
 [Scaling](#scaling) section has clean measurements.
 
+**What this means:** the simplest setup wins. Adding a reranker, routing or keyword search
+lowered recall@5 and (except plain `hybrid`) made responses much slower.
+
 ### Answer quality (first 40 questions, dense + rerank)
+
+Faithfulness is the share of the answer's claims that the retrieved text supports. Answer
+correctness is how closely the answer matches a reference answer. Context precision is how much
+of the retrieved text was actually useful. All three are scored by an LLM judge (Ragas).
 
 | Metric | Before the fixes | After | Gate |
 |---|---|---|---|
 | Faithfulness | 0.49 | **0.84** | 0.70 pass |
 | Answer correctness | 0.22 | **0.45** | 0.55 **fail** |
 | Context precision | 0.55 | **0.74** | 0.50 pass |
+
+**What this means:** answers now stay close to the sources and the retrieved text is mostly
+useful, but the answers still match the reference answers less often than the gate requires.
 
 Read this with care. "Before" used the original answer key and reference answers; "after" uses
 reference answers written from the verified sections, so the two are not a perfectly
@@ -72,15 +164,21 @@ kind of model that wrote them.
 | Answerable golden questions wrongly refused | 0/114 |
 | Law filter contains the correct law | 66/66 |
 
+**What this means:** the router sorts the probe questions correctly and does not wrongly refuse real ones.
+The probes are small and hand-written, so this shows the router works, not how well it generalises.
+
 The probes are hand-written for this project and the router prompt was tuned on five questions
 it first got wrong, so expect lower numbers on unseen questions. Routing did not improve
 recall (0.739 against 0.763 for plain dense search) and adds about 1 s; it is useful for
 refusing off-topic questions and looking up named sections, not for accuracy.
 
+[↑ Back to top](#contents)
+
 ## Problems and how each was solved
 
 Each problem below was found by measuring, not guessing. Every experiment is logged in
 `reports/benchmarks/experiments.json` and can be re-run with `scripts/retrieval_diagnostics.py`.
+Each one follows the same pattern: **Symptom**, **How we found it**, **Fix**, **Result**, and a caveat where there is one.
 
 ### 1. The test itself was wrong
 
@@ -114,9 +212,10 @@ reader review them before relying on them.
 (Preeti, Himali), and the Civil Code came out as almost entirely Latin characters. The existing
 OCR fallback only ran on near-empty pages, so it never triggered. We then compared the text layer
 against Tesseract OCR on sample pages: OCR was correct on both.
+(OCR, optical character recognition, reads the text from an image of the page.)
 
 **Fix:** OCR every page (`scripts/ocr_pdfs.py`, ingest with `--ocr`). We tested four OCR
-settings on 20 pages and picked Nepali-only with `--psm 6`: it found 35 of 36 section headings,
+settings on 20 pages and picked Nepali-only with `--psm 6` (a Tesseract mode that treats each page as one block of text): it found 35 of 36 section headings,
 against 23 for the default, and removed the English gibberish the default produced.
 
 **Result:** on the original key, recall@5 rose from 0.044 to 0.167, and the Civil Code gained
@@ -134,6 +233,7 @@ and cross-reference lines like "धारा ७६ बमोजिम" were bei
 **Fix (chunker v2):** accept `.`, `,`, `।` and `:` after a number; require each heading number to
 continue the sequence, so list items and cross-references are not mistaken for headings; and
 infer a number that OCR dropped from a title ending in a colon.
+(The chunker is the code that splits each law into section-sized pieces, called chunks, before they are indexed.)
 
 **Result:** Constitution articles found rose from 163 to **302 of 308**, and recall@5 from
 0.584 to **0.700**.
@@ -153,7 +253,8 @@ section number (`--context`). The text shown to users is unchanged.
 ### 5. Keyword (hybrid) search made things worse
 
 **Symptom:** hybrid scored below dense-only, which should not happen when keyword search is set
-up well.
+up well. (Dense search matches meaning using embeddings. Keyword search matches exact words.
+Hybrid search combines the two.)
 
 **How we found it:** we broke the result down by question language, counting how often a correct section
 appears in the top 5. Dense search found one for 89% of English and 88% of Nepali questions, so
@@ -165,7 +266,8 @@ recall improved each time but never passed dense-only.
 
 ![Keyword weight sweep](reports/benchmarks/fig4_keyword_weight.png)
 
-**Not tested:** the keyword side here is BGE-M3's learned sparse weights, not classic BM25 with a
+**Not tested:** the keyword side here is BGE-M3's learned sparse weights (BGE-M3 is the embedding model; its sparse output scores
+words by learned importance), not classic BM25 (a standard word-frequency ranking formula) with a
 Nepali tokenizer. A proper BM25 might behave differently.
 
 ### 6. The reranker costs time and did not help
@@ -178,7 +280,14 @@ to roughly dense level.
 
 **Fix:** reranking is off by default. Latency work continues in [Scaling](#scaling).
 
+[↑ Back to top](#contents)
+
 ## Scaling
+
+Three terms matter here. **Requests per second (RPS)** is how many questions the system can
+handle at once. **Time to first token (TTFT)** is how long a user waits before the streamed
+answer starts to appear. **p95** means 95% of requests are faster than that time, so it shows
+the slow end that users actually notice.
 
 This section is the running record of how the system is made fast enough, in the order it was done.
 
@@ -202,6 +311,9 @@ starts), not the time for the whole answer.
 | Rerank top 30 | 150–300 ms | about 4,400 ms (noisy: laptop under memory pressure) |
 | LLM time to first token | 800–1,500 ms | not measured yet |
 | App overhead | 100 ms | not measured yet |
+
+**What this means:** the reranker is the one stage far over its budget. Embedding and search already fit.
+The last two stages are still unmeasured.
 
 ### Method
 
@@ -229,8 +341,12 @@ Every step is recorded here, and raw numbers go to `reports/benchmarks/latency.j
 | 5 | Run several API workers | One process cannot reach the target | | Planned |
 | 6 | Load test on a server | Compare against the requirements | | Planned |
 
+**What this means:** only step 1 is finished. Steps 2 and 3 will be filled in as they are measured.
+
 Latency changes already coded but not yet measured: loading the models when the server starts,
 running the router's LLM call in parallel with the first search, and a shorter reranker input.
+
+[↑ Back to top](#contents)
 
 ## Features
 
@@ -238,10 +354,14 @@ running the router's LLM call in parallel with the first search, and a shorter r
 - Query routing with `search_law` / `lookup_section` tools and a recorded tool-call trace
 - Citation validation and refusal when context is insufficient
 - Evaluation suite with a release gate and a verified answer key
-- Langfuse tracing, `/metrics` (latency, cost, cache hits), response cache, daily budget limit
+- Langfuse tracing (a service that records each request's steps), `/metrics` (latency, cost, cache hits), response cache, daily budget limit
 - React frontend with streamed answers and response timing
 
+[↑ Back to top](#contents)
+
 ## Quickstart
+
+Start the vector database, download the PDFs, build the images, OCR the PDFs, then chunk and index them.
 
 ```bash
 cp .env.example .env                  # add NPL_RAG_LLM_API_KEY
@@ -262,6 +382,8 @@ cd frontend && npm install && npm run dev
 ```
 
 To use routing, start the API with `NPL_RAG_EXPERIMENT=agentic`.
+
+[↑ Back to top](#contents)
 
 ## Corpus
 
@@ -284,6 +406,11 @@ Source PDFs: `data/raw/*.pdf` + `manifest.json` (source URL, fetch path, bytes).
 
 ### Fetching notes (API surprises)
 
+<details>
+<summary>Fetching notes (click to expand)</summary>
+
+The Wayback Machine is the Internet Archive's copy of old web pages. It is used as a fallback when the official site fails.
+
 - The Law Commission CDN (`giwmscdnone.gov.np`) drops TLS before sending
   headers for media files on some networks — `download_docs.py` falls back to
   the Wayback Machine (`0id_` rewrite), then to the CDX index largest-snapshot
@@ -292,7 +419,14 @@ Source PDFs: `data/raw/*.pdf` + `manifest.json` (source URL, fetch path, bytes).
   checked for a `%PDF-` magic + `%%EOF` tail before being accepted.
 - Rate-limited: one request per `--delay` seconds, robots.txt checked first.
 
+</details>
+
+[↑ Back to top](#contents)
+
 ## Configuration
+
+<details>
+<summary>Configuration reference (click to expand)</summary>
 
 Precedence (highest wins): environment (`NPL_RAG_*`) > experiment YAML > `configs/base.yaml`.
 
@@ -306,7 +440,14 @@ Precedence (highest wins): environment (`NPL_RAG_*`) > experiment YAML > `config
 
 Set `serving.daily_budget_usd` in `configs/base.yaml` to cap daily LLM spend (0 = off).
 
+</details>
+
+[↑ Back to top](#contents)
+
 ## API
+
+<details>
+<summary>API reference (click to expand)</summary>
 
 | Endpoint | Description |
 |---|---|
@@ -318,6 +459,10 @@ Set `serving.daily_budget_usd` in `configs/base.yaml` to cap daily LLM spend (0 
 
 Send `X-API-Key` when `NPL_RAG_API_KEY` is set. The frontend proxy adds it server-side,
 so the key never reaches the browser.
+
+</details>
+
+[↑ Back to top](#contents)
 
 ## Evaluation
 
@@ -335,11 +480,20 @@ uv run python scripts/audit_labels.py                                 # check an
 uv run python scripts/run_routing_eval.py                             # router
 ```
 
+[↑ Back to top](#contents)
+
 ## Development
+
+<details>
+<summary>Development commands and folder layout (click to expand)</summary>
+
+Run the linter, type checker and tests:
 
 ```bash
 make lint typecheck test        # 122 tests, ruff, mypy strict
 ```
+
+Folder layout:
 
 ```
 configs/              base.yaml + experiments/
@@ -350,6 +504,72 @@ data/                 PDFs, chunks, answer keys
 reports/benchmarks/   experiment records and charts
 ```
 
+</details>
+
+[↑ Back to top](#contents)
+
 ## License
 
 Private portfolio project; law texts are public domain sources from lawcommission.gov.np.
+
+[↑ Back to top](#contents)
+
+## Glossary
+
+- **Answer correctness**: how closely a generated answer matches the reference answer.
+- **Answer key**: see *golden set*.
+- **BGE-M3**: the multilingual embedding model used here. It produces both dense vectors and sparse (word-weight) scores.
+- **BGE-M3 sparse weights**: per-word importance scores the model learns; the keyword side of hybrid search uses these.
+- **BM25**: a classic keyword ranking formula based on word frequency. Not used here (see problem 5).
+- **Cache (response cache)**: stores earlier answers so a repeated question is answered instantly.
+- **Chunk / chunker**: a chunk is one piece of law text (about a section) that is indexed; the chunker is the code that makes them.
+- **Context headers**: the law name, part, chapter and section number added to a chunk before it is embedded.
+- **Context precision**: how much of the retrieved text was actually useful for the answer.
+- **Dense search**: search by meaning, using embeddings.
+- **Embedding**: a list of numbers that represents the meaning of a text.
+- **Faithfulness**: the share of an answer's claims that the retrieved text supports.
+- **Golden set**: questions with known correct law sections, used to score the system.
+- **Hybrid search**: dense search combined with keyword search.
+- **Keyword search**: search by matching exact words.
+- **Langfuse**: a service that records each request's steps for later inspection.
+- **LLM**: large language model, the model that writes the answer.
+- **MRR**: mean reciprocal rank; the average of 1 divided by the rank of the first correct result.
+- **nDCG@10**: a score for how well the top 10 results are ordered.
+- **OCR**: optical character recognition; reading text from an image of a page.
+- **p50 / p95 latency**: the time that 50% / 95% of requests finish within.
+- **Prometheus text**: a plain-text metrics format that monitoring tools can read; `/metrics` returns it.
+- **`--psm 6`**: a Tesseract setting that treats each page as one uniform block of text.
+- **Qdrant**: the vector database that stores the chunks and searches them.
+- **Query routing**: deciding what kind of question this is (for example off-topic or a named section) before searching.
+- **recall@k**: the share of questions whose correct section is among the top k results.
+- **recall@100**: recall with the top 100 results; shows whether the right section can be retrieved at all.
+- **Refusal accuracy**: how often the system correctly refuses questions the laws do not cover.
+- **Release gate**: minimum scores the system must reach; `run_eval.py` exits non-zero when one is missed.
+- **Reranker**: a second model that re-orders the top search results by reading each question and chunk together.
+- **RPS**: requests per second.
+- **Tesseract**: the open-source OCR program used here.
+- **TTFT**: time to first token; how long until a streamed answer starts to appear.
+- **Unanswerable / unverifiable questions**: unanswerable ones are not covered by the laws, so the right behaviour is to refuse; unverifiable ones could not be checked against a section and are excluded.
+- **Wayback Machine fallback**: when the official site fails, `download_docs.py` fetches the PDF from the Internet Archive's copy.
+
+[↑ Back to top](#contents)
+
+## Questions for the author
+
+These are things I could not resolve from the README alone. I left the text as written.
+
+1. **114 vs 132 vs 95.** The original answer key is described as 132 items, problem 1 and the routing table use 114, and the rebuilt key has 95 verified questions (plus 19 unverifiable and 18 unanswerable). Is 114 the 95 + 19 answerable questions? It is never stated.
+2. **Where does 0.55 come from?** The recall target and the answer-correctness gate are both 0.55. The README does not say how the thresholds were chosen. The other gates are 0.70 (faithfulness) and 0.50 (context precision).
+3. **"97% of questions" in problem 1.** The right law is said to be in the top 5 for 97% of questions. That law-level figure is not shown in any table. Which report holds it?
+4. **Blank recall@100 for the Start row** in the retrieval table. Was it not measured?
+5. **Latency of the reranker.** It appears as "about 4.5 s" (problem 6, scaling log) and "about 4,400 ms" (latency budget table), and the 4.50 s p95 in the final comparison. Are these the same measurement?
+6. **Source of the "Before the fixes" answer scores** (0.49, 0.22, 0.55). Which report or file holds them?
+7. **"66/66" in the routing table.** What is the denominator (which 66 questions)?
+8. **Warm-up.** The Quickstart says "Without the warm-up, the first question is slow", but warm-up is described only as coded and not yet measured in Scaling. Is it on by default, and how is it switched off?
+9. **Problems 4, 5 and 6 are missing parts of the pattern.** Problem 4 has no "How we found it", and problems 5 and 6 have no separate "Result". How was problem 4 found, and should 5 and 6 state their result explicitly?
+10. **Wayback fetching details.** "`0id_` rewrite" and "the CDX index largest-snapshot list" are not explained. What do they do?
+11. **Configuration table.** The `agentic` row says rerank is on, while the default `rerank_enabled` is now off. Is rerank set on in `agentic.yaml`?
+12. **License.** The line says "Private portfolio project", while the repository is on GitHub and the laws are described as public domain. Should it state a formal license for the code?
+13. **Scaling log steps 2 and 3** have empty Result cells. They are waiting on the latency benchmarks that are still running.
+
+[↑ Back to top](#contents)
