@@ -2,6 +2,16 @@
 
 Bilingual (Nepali/English) question answering over Nepal's public laws, with citations.
 
+## At a glance
+
+> - **What it does:** you ask a question about Nepal's laws in Nepali or English. It answers and cites `Law § Section`, or refuses when the indexed laws don't cover the question. It is for people who need to find what a law says without reading long Nepali PDFs.
+> - **Retrieval:** recall@5 is **0.763** against a target of 0.55. (recall@5 = how often the right law section is in the top 5 search results.)
+> - **Answers:** faithfulness is **0.84** (answers stick to the sources). Answer correctness is **0.45** against a gate of 0.55, so that check still **fails**.
+> - **Most interesting finding:** the test itself was wrong. The answer key was checked against the law text, and only **18 of 114** labels were correct. Fixing the key moved recall@5 from 0.167 to 0.584 on the same index.
+> - **Status:** retrieval work is done. Scaling work (speed and load) is in progress; see [Scaling](#scaling).
+
+[↑ Back to top](#contents)
+
 ## Contents
 
 - [At a glance](#at-a-glance)
@@ -33,18 +43,6 @@ Bilingual (Nepali/English) question answering over Nepal's public laws, with cit
 - [Evaluation](#evaluation)
 - [Development](#development)
 - [License](#license)
-- [Glossary](#glossary)
-- [Questions for the author](#questions-for-the-author)
-
-## At a glance
-
-> - **What it does:** you ask a question about Nepal's laws in Nepali or English. It answers and cites `Law § Section`, or refuses when the indexed laws don't cover the question. It is for people who need to find what a law says without reading long Nepali PDFs.
-> - **Retrieval:** recall@5 is **0.763** against a target of 0.55. (recall@5 = how often the right law section is in the top 5 search results.)
-> - **Answers:** faithfulness is **0.84** (answers stick to the sources). Answer correctness is **0.45** against a gate of 0.55, so that check still **fails**.
-> - **Most interesting finding:** the test itself was wrong. The answer key was checked against the law text, and only **18 of 114** labels were correct. Fixing the key moved recall@5 from 0.167 to 0.584 on the same index.
-> - **Status:** retrieval work is done. Scaling work (speed and load) is in progress; see [Scaling](#scaling).
-
-[↑ Back to top](#contents)
 
 ## The problem
 
@@ -511,65 +509,5 @@ reports/benchmarks/   experiment records and charts
 ## License
 
 Private portfolio project; law texts are public domain sources from lawcommission.gov.np.
-
-[↑ Back to top](#contents)
-
-## Glossary
-
-- **Answer correctness**: how closely a generated answer matches the reference answer.
-- **Answer key**: see *golden set*.
-- **BGE-M3**: the multilingual embedding model used here. It produces both dense vectors and sparse (word-weight) scores.
-- **BGE-M3 sparse weights**: per-word importance scores the model learns; the keyword side of hybrid search uses these.
-- **BM25**: a classic keyword ranking formula based on word frequency. Not used here (see problem 5).
-- **Cache (response cache)**: stores earlier answers so a repeated question is answered instantly.
-- **Chunk / chunker**: a chunk is one piece of law text (about a section) that is indexed; the chunker is the code that makes them.
-- **Context headers**: the law name, part, chapter and section number added to a chunk before it is embedded.
-- **Context precision**: how much of the retrieved text was actually useful for the answer.
-- **Dense search**: search by meaning, using embeddings.
-- **Embedding**: a list of numbers that represents the meaning of a text.
-- **Faithfulness**: the share of an answer's claims that the retrieved text supports.
-- **Golden set**: questions with known correct law sections, used to score the system.
-- **Hybrid search**: dense search combined with keyword search.
-- **Keyword search**: search by matching exact words.
-- **Langfuse**: a service that records each request's steps for later inspection.
-- **LLM**: large language model, the model that writes the answer.
-- **MRR**: mean reciprocal rank; the average of 1 divided by the rank of the first correct result.
-- **nDCG@10**: a score for how well the top 10 results are ordered.
-- **OCR**: optical character recognition; reading text from an image of a page.
-- **p50 / p95 latency**: the time that 50% / 95% of requests finish within.
-- **Prometheus text**: a plain-text metrics format that monitoring tools can read; `/metrics` returns it.
-- **`--psm 6`**: a Tesseract setting that treats each page as one uniform block of text.
-- **Qdrant**: the vector database that stores the chunks and searches them.
-- **Query routing**: deciding what kind of question this is (for example off-topic or a named section) before searching.
-- **recall@k**: the share of questions whose correct section is among the top k results.
-- **recall@100**: recall with the top 100 results; shows whether the right section can be retrieved at all.
-- **Refusal accuracy**: how often the system correctly refuses questions the laws do not cover.
-- **Release gate**: minimum scores the system must reach; `run_eval.py` exits non-zero when one is missed.
-- **Reranker**: a second model that re-orders the top search results by reading each question and chunk together.
-- **RPS**: requests per second.
-- **Tesseract**: the open-source OCR program used here.
-- **TTFT**: time to first token; how long until a streamed answer starts to appear.
-- **Unanswerable / unverifiable questions**: unanswerable ones are not covered by the laws, so the right behaviour is to refuse; unverifiable ones could not be checked against a section and are excluded.
-- **Wayback Machine fallback**: when the official site fails, `download_docs.py` fetches the PDF from the Internet Archive's copy.
-
-[↑ Back to top](#contents)
-
-## Questions for the author
-
-These are things I could not resolve from the README alone. I left the text as written.
-
-1. **114 vs 132 vs 95.** The original answer key is described as 132 items, problem 1 and the routing table use 114, and the rebuilt key has 95 verified questions (plus 19 unverifiable and 18 unanswerable). Is 114 the 95 + 19 answerable questions? It is never stated.
-2. **Where does 0.55 come from?** The recall target and the answer-correctness gate are both 0.55. The README does not say how the thresholds were chosen. The other gates are 0.70 (faithfulness) and 0.50 (context precision).
-3. **"97% of questions" in problem 1.** The right law is said to be in the top 5 for 97% of questions. That law-level figure is not shown in any table. Which report holds it?
-4. **Blank recall@100 for the Start row** in the retrieval table. Was it not measured?
-5. **Latency of the reranker.** It appears as "about 4.5 s" (problem 6, scaling log) and "about 4,400 ms" (latency budget table), and the 4.50 s p95 in the final comparison. Are these the same measurement?
-6. **Source of the "Before the fixes" answer scores** (0.49, 0.22, 0.55). Which report or file holds them?
-7. **"66/66" in the routing table.** What is the denominator (which 66 questions)?
-8. **Warm-up.** The Quickstart says "Without the warm-up, the first question is slow", but warm-up is described only as coded and not yet measured in Scaling. Is it on by default, and how is it switched off?
-9. **Problems 4, 5 and 6 are missing parts of the pattern.** Problem 4 has no "How we found it", and problems 5 and 6 have no separate "Result". How was problem 4 found, and should 5 and 6 state their result explicitly?
-10. **Wayback fetching details.** "`0id_` rewrite" and "the CDX index largest-snapshot list" are not explained. What do they do?
-11. **Configuration table.** The `agentic` row says rerank is on, while the default `rerank_enabled` is now off. Is rerank set on in `agentic.yaml`?
-12. **License.** The line says "Private portfolio project", while the repository is on GitHub and the laws are described as public domain. Should it state a formal license for the code?
-13. **Scaling log steps 2 and 3** have empty Result cells. They are waiting on the latency benchmarks that are still running.
 
 [↑ Back to top](#contents)
